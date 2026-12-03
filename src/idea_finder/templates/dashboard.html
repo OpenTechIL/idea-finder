@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Municipal Idea Finder</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Municipal Idea Finder</h1>
+      <p>Browse local problems, proposed solutions and community initiatives.</p>
+    </header>
+
+    <form method="get" aria-label="Filter results">
+      <label>Search <input type="search" name="q" value="{{ query }}"></label>
+      <label>City
+        <select name="city">
+          <option value="">All cities</option>
+          {% for value in cities %}
+          <option dir="auto" {% if value == city %}selected{% endif %}>{{ value }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Category
+        <select name="category">
+          <option value="">All categories</option>
+          {% for value in categories %}
+          <option {% if value == category %}selected{% endif %}>{{ value }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Minimum potential
+        <select name="min_score">
+          {% for value in range(1, 6) %}
+          <option {% if value == score %}selected{% endif %}>{{ value }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button type="submit">Filter</button>
+    </form>
+
+    <p class="count">{{ rows|length }} of {{ total }} results{% if not rows %}.
+      {% if total %}Try a broader search or clear a filter.{% else %}Run ingestion to add results.{% endif %}
+      {% endif %}</p>
+    <section aria-label="Results">
+      {% for row in rows %}
+      {% set item = row.insight %}
+      <article>
+        <div class="meta">
+          <span>{{ item.category }} · {{ item.item_type }}</span>
+          <strong>Potential {{ item.potential }}/5</strong>
+        </div>
+        <h2 dir="auto">{{ item.summary }}</h2>
+        {% if item.technology_suggestion %}
+        <p dir="auto">{{ item.technology_suggestion }}</p>
+        {% endif %}
+        <footer>
+          {% if item.city %}<span dir="auto">{{ item.city }}</span>{% endif %}
+          <span>{{ row.published_at[:10] }}</span>
+          {% if row.comments is not none %}<span>{{ row.comments }} comments</span>{% endif %}
+          {% if row.likes is not none %}<span>{{ row.likes }} likes</span>{% endif %}
+          {% if row.source == "Synthetic sample" %}
+          <span>Synthetic sample</span>
+          {% else %}
+          <a href="{{ row.url }}" rel="noreferrer">View source · {{ row.source }}</a>
+          {% endif %}
+        </footer>
+      </article>
+      {% endfor %}
+    </section>
+  </main>
+</body>
+</html>

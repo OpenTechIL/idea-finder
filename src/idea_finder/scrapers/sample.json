@@ -1,0 +1,34 @@
+[
+  {
+    "source": "Synthetic sample",
+    "external_id": "1",
+    "url": "https://example.invalid/posts/1",
+    "published_at": "2025-01-15T10:00:00+02:00",
+    "text": "חיפה — רכב חונה על מעבר החציה מדי בוקר ומסתיר את הילדים החוצים.",
+    "comments": 4
+  },
+  {
+    "source": "Synthetic sample",
+    "external_id": "2",
+    "url": "https://example.invalid/posts/2",
+    "published_at": "2025-01-15T10:00:00+02:00",
+    "text": "ירושלים — כדאי להציג על מפה נקודות איסוף לפסולת אלקטרונית ולעדכן מתי הן פתוחות.",
+    "comments": 3
+  },
+  {
+    "source": "Synthetic sample",
+    "external_id": "3",
+    "url": "https://example.invalid/posts/3",
+    "published_at": "2025-01-15T10:00:00+02:00",
+    "text": "תל אביב — מרכז קהילתי מפעיל ספריית משחקים להשאלה ללא תשלום.",
+    "comments": 2
+  },
+  {
+    "source": "Synthetic sample",
+    "external_id": "4",
+    "url": "https://example.invalid/posts/4",
+    "published_at": "2025-01-15T10:00:00+02:00",
+    "text": "מתי הדואר פתוח?",
+    "comments": 0
+  }
+]

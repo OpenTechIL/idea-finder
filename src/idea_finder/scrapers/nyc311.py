@@ -51,11 +51,15 @@ class NYC311Source:
             text = f"Municipal service request in New York City: {row.complaint_type}"
             if row.descriptor:
                 text += f" — {row.descriptor}"
-            posts.append(Post.model_validate({
-                "source": "NYC 311",
-                "external_id": row.unique_key,
-                "published_at": published,
-                "url": VIEW + row.unique_key,
-                "text": text,
-            }))
+            posts.append(
+                Post.model_validate(
+                    {
+                        "source": "NYC 311",
+                        "external_id": row.unique_key,
+                        "published_at": published,
+                        "url": VIEW + row.unique_key,
+                        "text": text,
+                    }
+                )
+            )
         return posts

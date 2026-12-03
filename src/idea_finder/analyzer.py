@@ -27,8 +27,7 @@ class Analyzer(Protocol):
 
 
 def redact_contacts(text: str) -> str:
-    text = re.sub(r"https?://\S+|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|(?<!\w)@\w+",
-                  "[redacted]", text)
+    text = re.sub(r"https?://\S+|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|(?<!\w)@\w+", "[redacted]", text)
     return re.sub(r"(?<!\w)\+?\d[\d .()-]{6,}\d(?!\w)", "[redacted]", text)
 
 
@@ -74,9 +73,15 @@ class DemoAnalyzer:
             "תל אביב": ("Education & community", "Existing initiative", 3),
         }
         category, kind, potential = categories[city]
-        return Analysis.model_validate({
-            "insight": {
-                "summary": summary, "category": category, "item_type": kind,
-                "city": city, "potential": potential, "technology_suggestion": None,
-            },
-        })
+        return Analysis.model_validate(
+            {
+                "insight": {
+                    "summary": summary,
+                    "category": category,
+                    "item_type": kind,
+                    "city": city,
+                    "potential": potential,
+                    "technology_suggestion": None,
+                },
+            }
+        )

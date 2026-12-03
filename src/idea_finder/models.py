@@ -4,8 +4,13 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, StringConstraints
 
 Category = Literal[
-    "Transport & parking", "Sanitation & cleanliness", "Education & community",
-    "Personal safety", "Planning & construction", "Resident services & digital", "Other",
+    "Transport & parking",
+    "Sanitation & cleanliness",
+    "Education & community",
+    "Personal safety",
+    "Planning & construction",
+    "Resident services & digital",
+    "Other",
 ]
 ItemType = Literal["Problem or complaint", "Solution idea", "Existing initiative"]
 ShortText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]

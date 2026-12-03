@@ -56,8 +56,14 @@ class Store:
             duplicate = conn.execute(
                 """UPDATE results SET comments = ?, likes = ?
                    WHERE provider = ? AND ((source = ? AND external_id = ?) OR url = ?)""",
-                (post.comments, post.likes, analyzer.name, post.source,
-                 post.external_id, str(post.url)),
+                (
+                    post.comments,
+                    post.likes,
+                    analyzer.name,
+                    post.source,
+                    post.external_id,
+                    str(post.url),
+                ),
             )
             if duplicate.rowcount:
                 return "skipped"
@@ -68,9 +74,16 @@ class Store:
                 """INSERT INTO results
                    (source, external_id, provider, url, published_at, comments, likes, insight)
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
-                (post.source, post.external_id, analyzer.name, str(post.url),
-                 post.published_at.isoformat(), post.comments, post.likes,
-                 insight.model_dump_json() if insight else None),
+                (
+                    post.source,
+                    post.external_id,
+                    analyzer.name,
+                    str(post.url),
+                    post.published_at.isoformat(),
+                    post.comments,
+                    post.likes,
+                    insight.model_dump_json() if insight else None,
+                ),
             )
             return "relevant" if insight else "irrelevant"
 
@@ -82,8 +95,14 @@ class Store:
                    ORDER BY published_at DESC, url, provider"""
             )
             return [
-                Result(source=row["source"], url=row["url"], published_at=row["published_at"],
-                       provider=row["provider"], comments=row["comments"], likes=row["likes"],
-                       insight=Insight.model_validate_json(row["insight"]))
+                Result(
+                    source=row["source"],
+                    url=row["url"],
+                    published_at=row["published_at"],
+                    provider=row["provider"],
+                    comments=row["comments"],
+                    likes=row["likes"],
+                    insight=Insight.model_validate_json(row["insight"]),
+                )
                 for row in rows
             ]

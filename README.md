@@ -85,9 +85,8 @@ produce more records than the window captures.
 Raw text and author fields stay out of SQLite and JSON export. The OpenAI adapter masks
 common contact patterns and instructs the model to omit identifying details. Pattern masking
 cannot reliably identify names or addresses, so review new sources and example payloads
-before sending them to a hosted model. Keep `.env` and `data/` local. The project currently
-ships one NYC live adapter and synthetic Hebrew examples. Prompt quality on 20–30 real
-records and coverage of Israeli sources require separate validation.
+before sending them to a hosted model. Keep `.env` and `data/` local. The Israeli adapters below process an allowlisted municipal taxonomy and aggregate
+counts. See the pilot report for classification quality and coverage.
 
 ## Development
 
@@ -101,3 +100,52 @@ pytest -q
 
 CI runs the same checks and the offline CLI on Python 3.11 and 3.13. Tests use synthetic
 records and mocked HTTP requests. See [LICENSE](LICENSE).
+
+## Israeli pilot with local AI
+
+Run Ollama locally with a downloaded model. Set `OLLAMA_MODEL` to a tag shown by
+`ollama list`. Set `OLLAMA_BASE_URL` to the base URL of your server if it differs
+from `http://127.0.0.1:11434`. The provider runs in JSON mode and strictly validates
+the resulting object against the shared analysis schema before storing it.
+
+```sh
+ollama pull qwen2.5:3b
+idea-finder --db data/israel-pilot.sqlite3 ingest --source telaviv106-sample --provider ollama --limit 24
+idea-finder --db data/israel-pilot.sqlite3 export
+idea-finder --db data/israel-pilot.sqlite3 serve
+```
+
+The [Tel Aviv-Yafo 106 Plus dataset](https://opendatasource.tel-aviv.gov.il/he/Pages/item.aspx?ids=128)
+is a public, semicolon-delimited UTF-16 CSV published under the
+[municipality's open-data terms](https://opendatasource.tel-aviv.gov.il/he/Pages/faq.aspx).
+The adapter picks the first row with one counted service request per reviewed taxonomy label.
+These are structured municipal service-request records. It passes only the municipality
+and reviewed topic label to the model. The displayed source date uses the first day of the
+recorded month because exact dates are unavailable. CSV links carry a row locator for the
+downloaded edition. Row order can change across editions. The index is one-based and counts
+the header. The [Hebrew pilot report](reports/israeli-pilot.he.md) records the observations
+and limitations. The measured run used the locally available tag `qwen3:4b-instruct`.
+Use `OLLAMA_MODEL=qwen3:4b-instruct` for that run if the same tag is installed.
+Telegram, Reddit, and Facebook are outside this pilot.
+
+### Official aggregate collection
+
+The independent statistical collection command works without an AI provider. The Haifa adapter
+requires Poppler's `pdftotext` (package `poppler-utils` on Debian/Ubuntu). It reads six reviewed
+department series for 2022–2024 from table 14.42 in the
+[Haifa infrastructure yearbook](https://opendata.haifa.muni.il/dataset/stat_infrastructures/resource/ea9d49cb-5e7e-4299-b5e4-0735019826c7),
+published under ODbL. It is pinned to the 2025 edition. The Tel Aviv adapter streams the
+official CSV, groups selected municipal classifications by month and district, and omits
+cells below five requests. Counts represent selected service requests and cannot establish
+unique incidents, unresolved cases, or comparative rates per resident.
+
+```sh
+idea-finder collect --sources haifa106,telaviv106
+idea-finder export --evidence
+idea-finder scheduler --sources haifa106,telaviv106 --interval 86400
+```
+
+Conditional requests use the publisher's ETag when available. A successful fetch replaces
+its source snapshot atomically. An adapter failure preserves the prior snapshot and lets
+other sources finish. The worker retries selected server errors and defers rate-limited
+sources to a later scan. The Tel Aviv download was about 96 MB at verification.

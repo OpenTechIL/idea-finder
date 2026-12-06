@@ -1,70 +1,124 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ language }}" dir="{{ 'rtl' if language == 'he' else 'ltr' }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Municipal Idea Finder</title>
+  <title>{{ t("Municipal Idea Finder") }}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
 </head>
 <body>
   <main>
     <header>
-      <h1>Municipal Idea Finder</h1>
-      <p>Browse local problems, proposed solutions and community initiatives.</p>
+      <nav aria-label="Language">
+        <a href="{{ url_for('dashboard', lang='he', city=city, category=category, source=source, q=query, min_score=score) }}" lang="he">עברית</a>
+        <a href="{{ url_for('dashboard', lang='en', city=city, category=category, source=source, q=query, min_score=score) }}" lang="en">English</a>
+      </nav>
+      <h1>{{ t("Municipal Idea Finder") }}</h1>
+      <p>{{ t("Municipal service requests and community findings") }}</p>
     </header>
 
-    <form method="get" aria-label="Filter results">
-      <label>Search <input type="search" name="q" value="{{ query }}"></label>
-      <label>City
+    <form method="get" aria-label="{{ t('Filter') }}">
+      <input type="hidden" name="lang" value="{{ language }}">
+      <label>{{ t("Search") }} <input type="search" name="q" value="{{ query }}"></label>
+      <label>{{ t("City") }}
         <select name="city">
-          <option value="">All cities</option>
+          <option value="">{{ t("All cities") }}</option>
           {% for value in cities %}
-          <option dir="auto" {% if value == city %}selected{% endif %}>{{ value }}</option>
+          <option dir="auto" {% if value == city %}selected{% endif %} value="{{ value }}">{{ t(value|string) }}</option>
           {% endfor %}
         </select>
       </label>
-      <label>Category
+      <label>{{ t("Category") }}
         <select name="category">
-          <option value="">All categories</option>
+          <option value="">{{ t("All categories") }}</option>
           {% for value in categories %}
-          <option {% if value == category %}selected{% endif %}>{{ value }}</option>
+          <option {% if value == category %}selected{% endif %} value="{{ value }}">{{ t(value|string) }}</option>
           {% endfor %}
         </select>
       </label>
-      <label>Minimum potential
+      <label>{{ t("Minimum potential") }}
         <select name="min_score">
           {% for value in range(1, 6) %}
-          <option {% if value == score %}selected{% endif %}>{{ value }}</option>
+          <option {% if value == score %}selected{% endif %} value="{{ value }}">{{ t(value|string) }}</option>
           {% endfor %}
         </select>
       </label>
-      <button type="submit">Filter</button>
+      <label>{{ t("Source") }}
+        <select name="source">
+          <option value="">{{ t("All sources") }}</option>
+          {% for value in sources %}
+          <option value="{{ value }}" {% if value == source %}selected{% endif %}>{{ t(value) }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button type="submit">{{ t("Filter") }}</button>
     </form>
 
-    <p class="count">{{ rows|length }} of {{ total }} results{% if not rows %}.
-      {% if total %}Try a broader search or clear a filter.{% else %}Run ingestion to add results.{% endif %}
-      {% endif %}</p>
-    <section aria-label="Results">
+    {% if trends %}
+    <section aria-labelledby="trends-title">
+      <h2 id="trends-title">{{ t("Service-request trends") }}</h2>
+      <p>{{ t("Counts reflect the topics and periods available for each source.") }}</p>
+      <p>{{ t("Requests in selected evidence") }} <strong>{{ "{:,}".format(request_count) }}</strong>
+        · {{ t("Evidence sources") }} <strong>{{ source_count }}</strong></p>
+      {% for trend in trends %}
+      <article>
+        <div class="meta"><span>{{ t(trend.latest.city) }} · {{ t(trend.latest.source) }}</span></div>
+        <h3 dir="auto">{{ t(trend.latest.topic) }}</h3>
+        <p>{{ t("Technology pilot") }} · {{ trend.latest.suggestion_he if language == 'he' else trend.latest.suggestion_en }}</p>
+        <ul class="trend">
+          {% for period, count in trend.points %}
+          <li><bdi>{{ period }}</bdi> <meter min="0" max="{{ trend.peak }}" value="{{ count }}" aria-label="{{ period }}"></meter> <bdi>{{ "{:,}".format(count) }}</bdi></li>
+          {% endfor %}
+        </ul>
+        {% if trend.delta is not none %}<p>{{ t("Change from prior period") }} <bdi>{{ "{:+,}".format(trend.delta) }}</bdi></p>{% endif %}
+        {% if trend.areas %}
+        <p>{{ t("Top districts in latest period") }}
+          {% for area, count in trend.areas[:3] %}
+          · {{ t("District") }} {{ area }} (<bdi>{{ count }}</bdi>)
+          {% endfor %}
+        </p>
+        {% endif %}
+        <footer><a href="{{ trend.latest.url }}" rel="noreferrer">{{ t("View source") }}</a></footer>
+      </article>
+      {% endfor %}
+    </section>
+    {% endif %}
+    {% if groups %}
+    <section aria-labelledby="groups-title">
+      <h2 id="groups-title">{{ t("Recurring complaint groups") }}</h2>
+      {% for topic, reports in groups %}
+      <article>
+        <h3 dir="auto">{{ t(topic) }} · {{ t(reports[0].insight.city) }}</h3>
+        <ul>{% for row in reports %}
+          <li><a href="{{ row.url }}" rel="noreferrer" dir="auto">{{ row.insight.summary }}</a></li>
+        {% endfor %}</ul>
+      </article>
+      {% endfor %}
+    </section>
+    {% endif %}
+    <section aria-labelledby="findings-title">
+      <h2 id="findings-title">{{ t("Individual findings") }}</h2>
+      <p class="count">{{ rows|length }} {{ t("of") }} {{ total }} {{ t("results") }}{% if not rows %}. {{ t("No matching findings.") }}{% endif %}</p>
       {% for row in rows %}
       {% set item = row.insight %}
       <article>
         <div class="meta">
-          <span>{{ item.category }} · {{ item.item_type }}</span>
-          <strong>Potential {{ item.potential }}/5</strong>
+          <span>{{ t(item.category) }} · {{ t(item.item_type) }}</span>
+          <strong>{{ t("Potential") }} {{ item.potential }}/5</strong>
         </div>
         <h2 dir="auto">{{ item.summary }}</h2>
         {% if item.technology_suggestion %}
         <p dir="auto">{{ item.technology_suggestion }}</p>
         {% endif %}
         <footer>
-          {% if item.city %}<span dir="auto">{{ item.city }}</span>{% endif %}
+          {% if item.city %}<span dir="auto">{{ t(item.city) }}</span>{% endif %}
           <span>{{ row.published_at[:10] }}</span>
-          {% if row.comments is not none %}<span>{{ row.comments }} comments</span>{% endif %}
-          {% if row.likes is not none %}<span>{{ row.likes }} likes</span>{% endif %}
+          {% if row.comments is not none %}<span>{{ row.comments }} {{ t("comments") }}</span>{% endif %}
+          {% if row.likes is not none %}<span>{{ row.likes }} {{ t("likes") }}</span>{% endif %}
           {% if row.source == "Synthetic sample" %}
-          <span>Synthetic sample</span>
+          <span>{{ t("Synthetic sample") }}</span>
           {% else %}
-          <a href="{{ row.url }}" rel="noreferrer">View source · {{ row.source }}</a>
+          <a href="{{ row.url }}" rel="noreferrer">{{ t("View source") }} · {{ t(row.source) }}</a>
           {% endif %}
         </footer>
       </article>

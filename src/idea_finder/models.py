@@ -45,3 +45,21 @@ class Analysis(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
     insight: Insight | None
+
+
+class Evidence(BaseModel):
+    """A publisher's aggregate of service requests for one period and geography."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    key: ShortText
+    source: ShortText
+    url: HttpUrl
+    city: ShortText
+    area: ShortText | None = None
+    period: Annotated[str, StringConstraints(pattern=r"^[0-9]{4}(-(0[1-9]|1[0-2]))?$")]
+    topic: ShortText
+    category: Category
+    requests: Annotated[int, Field(gt=0)]
+    suggestion_en: Solution
+    suggestion_he: Solution

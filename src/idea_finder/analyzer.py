@@ -117,25 +117,25 @@ class OllamaAnalyzer:
             + json.dumps(Analysis.model_json_schema())
         )
 
+    def request_payload(self, text: str) -> dict[str, object]:
+        return {
+            "model": self.model,
+            "stream": False,
+            "format": "json",
+            "messages": [
+                {"role": "system", "content": self.instructions},
+                {
+                    "role": "user",
+                    "content": json.dumps(
+                        {"source_text": redact_contacts(text)}, ensure_ascii=False
+                    ),
+                },
+            ],
+            "options": {"temperature": 0, "num_predict": 900},
+        }
+
     def analyze(self, text: str) -> Analysis:
-        response = self.client.post(
-            self.endpoint,
-            json={
-                "model": self.model,
-                "stream": False,
-                "format": "json",
-                "messages": [
-                    {"role": "system", "content": self.instructions},
-                    {
-                        "role": "user",
-                        "content": json.dumps(
-                            {"source_text": redact_contacts(text)}, ensure_ascii=False
-                        ),
-                    },
-                ],
-                "options": {"temperature": 0, "num_predict": 900},
-            },
-        )
+        response = self.client.post(self.endpoint, json=self.request_payload(text))
         response.raise_for_status()
         output = OllamaResponse.model_validate_json(response.content)
         if not output.done or output.done_reason != "stop":

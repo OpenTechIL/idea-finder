@@ -149,3 +149,44 @@ Conditional requests use the publisher's ETag when available. A successful fetch
 its source snapshot atomically. An adapter failure preserves the prior snapshot and lets
 other sources finish. The worker retries selected server errors and defers rate-limited
 sources to a later scan. The Tel Aviv download was about 96 MB at verification.
+
+## Evaluate Ollama models
+
+From the repository root, with Ollama running and the model installed:
+
+```bash
+python -m idea_finder.evaluation --split pilot --model qwen3:4b-instruct \
+  --fresh --output data/evaluation/pilot
+python -m idea_finder.evaluation --split held-out --model qwen3:4b-instruct \
+  --fresh --output data/evaluation/held-out
+```
+
+Repeat `--model` to compare installed models in one run. The defaults use
+`OLLAMA_MODEL` and `OLLAMA_BASE_URL` when set. See `--help` for cache and fixture
+paths. Each output directory contains `results.json` with case-level predictions
+and `comparison.md` with a summary across models.
+
+Use the pilot for development and reserve held-out for evaluation after the
+prompt and configuration are fixed. Both fixtures freeze the 24 inputs and
+reference decisions per split from the [pilot report](reports/israeli-pilot.he.md).
+The checked-in input text was recovered from a newer publisher snapshot by
+matching the report's row positions, labels and strata. Pilot preferred categories
+use the report's rubric mapped to the current production category names.
+All current labels have `ai_reference` provenance. Use `human_validated` only
+after independent human validation. The evaluator scores each provenance
+group separately.
+
+A non-null category predicts relevance. Category accuracy uses true positives
+as its denominator. JSON also includes end-to-end category accuracy over all
+expected positives and metrics by stratum. Undefined ratios are `null`.
+Invalid or failed model responses are recorded as errors, suppress metrics for
+the affected label group, and cause a nonzero exit after reports are written.
+
+The cache is split-specific and keyed by input hash, installed model digest,
+server version, endpoint, prompt version and request template hash. Use
+`--fresh` for comparable live timings. Latency measures successful sequential
+classification calls, including model loading when it occurs, and throughput
+uses their total duration. Memory is the highest sampled Ollama model allocation
+after a successful live call, in bytes, when the server exposes it. Temporary
+inference allocations and other processes are outside that measurement. Cached
+calls have no performance samples. [Ollama running-model API](https://docs.ollama.com/api/ps)

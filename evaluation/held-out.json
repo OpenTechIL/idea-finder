@@ -1,0 +1,177 @@
+{
+  "schema_version": 1,
+  "split": "held-out",
+  "source_url": "https://saopendata.blob.core.windows.net/open-data-public-site/PniyotKriyot106.csv",
+  "source_etag": "0x8DF540402E6662A",
+  "source_period": "2025-01",
+  "cases": [
+    {
+      "source_row": 76,
+      "text": "מידע למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: תשלום / בירור היטל השבחה.",
+      "expected_category": null,
+      "stratum": "information",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 122,
+      "text": "מידע למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: תשלום אגרות.",
+      "expected_category": null,
+      "stratum": "information",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 248,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: רעש מפאב / מקום בילוי.",
+      "expected_category": "Other",
+      "stratum": "relevant",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 261,
+      "text": "מידע למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: ביטוח תלמידים / ביטוח שיניים.",
+      "expected_category": null,
+      "stratum": "information",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 280,
+      "text": "מידע למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: אפליקציה- מידע.",
+      "expected_category": null,
+      "stratum": "information",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 287,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: מטרד חומרים מסוכנים.",
+      "expected_category": "Other",
+      "stratum": "relevant",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 344,
+      "text": "מידע למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: אירועים בעיר - מידע.",
+      "expected_category": null,
+      "stratum": "information",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 384,
+      "text": "מידע למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: הנחות בארנונה.",
+      "expected_category": null,
+      "stratum": "information",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 664,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: מכסה כוך מאור - תקלה.",
+      "expected_category": "Planning & construction",
+      "stratum": "relevant",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 766,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: מכסה כוך חברת החשמל - תקלה.",
+      "expected_category": "Planning & construction",
+      "stratum": "relevant",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 782,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: מכסה כוך מערכת השקיה / מזרקה / ברזיה - תקלה.",
+      "expected_category": "Planning & construction",
+      "stratum": "relevant",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 891,
+      "text": "מידע למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: אפליקציית חופים - מידע.",
+      "expected_category": null,
+      "stratum": "information",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 954,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: מצלמות ביטחון.",
+      "expected_category": null,
+      "stratum": "ambiguous",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 988,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: טיפול בחיות בר.",
+      "expected_category": null,
+      "stratum": "ambiguous",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 1024,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: האכלת חתולים.",
+      "expected_category": null,
+      "stratum": "ambiguous",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 1276,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: פגר בשטח ציבורי.",
+      "expected_category": "Sanitation & cleanliness",
+      "stratum": "relevant",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 1412,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: גינות לכלבים.",
+      "expected_category": null,
+      "stratum": "ambiguous",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 1890,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: הטבות דיגיתל - בעיות מימוש.",
+      "expected_category": "Resident services & digital",
+      "stratum": "relevant",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 1982,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: הדברת פרעושים.",
+      "expected_category": "Sanitation & cleanliness",
+      "stratum": "relevant",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 2024,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: אכיפת הסדר בחוף.",
+      "expected_category": null,
+      "stratum": "ambiguous",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 2084,
+      "text": "מידע למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: רישום ושיבוץ לגני ילדים.",
+      "expected_category": null,
+      "stratum": "information",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 2140,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: תחזוקת חצרות מוסדות חינוך.",
+      "expected_category": null,
+      "stratum": "ambiguous",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 2156,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: תחזוקת מוסדות חינוך.",
+      "expected_category": null,
+      "stratum": "ambiguous",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 2180,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: חירום - מקלטים.",
+      "expected_category": null,
+      "stratum": "ambiguous",
+      "label_provenance": "ai_reference"
+    }
+  ]
+}

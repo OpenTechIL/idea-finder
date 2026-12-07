@@ -1,0 +1,177 @@
+{
+  "schema_version": 1,
+  "split": "pilot",
+  "source_url": "https://saopendata.blob.core.windows.net/open-data-public-site/PniyotKriyot106.csv",
+  "source_etag": "0x8DF540402E6662A",
+  "source_period": "2025-01",
+  "cases": [
+    {
+      "source_row": 2012,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: אחזקת השירותים בחוף.",
+      "expected_category": null,
+      "stratum": "ambiguous",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 2072,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: אחזקת מתקנים.",
+      "expected_category": null,
+      "stratum": "ambiguous",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 116,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: אסבסט ברחוב/מדרכה/כביש.",
+      "expected_category": "Other",
+      "stratum": "relevant",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 300,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: אפליקציה- תקלה.",
+      "expected_category": "Resident services & digital",
+      "stratum": "relevant",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 552,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: בור / מכשול במדרכה.",
+      "expected_category": "Transport & parking",
+      "stratum": "relevant",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 602,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: בור / מפגע בכביש ייחודי - איילון או גשרי איילון.",
+      "expected_category": "Transport & parking",
+      "stratum": "relevant",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 524,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: בור / מפגע בכביש סלול.",
+      "expected_category": "Transport & parking",
+      "stratum": "relevant",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 468,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: בור בגינה ציבורית.",
+      "expected_category": "Planning & construction",
+      "stratum": "relevant",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 1848,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: הדברה בגינה/ שטח ירוק.",
+      "expected_category": "Sanitation & cleanliness",
+      "stratum": "relevant",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 1922,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: הדברה במוסדות חינוך.",
+      "expected_category": "Sanitation & cleanliness",
+      "stratum": "relevant",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 1944,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: הדברה עכברים / חולדות.",
+      "expected_category": "Sanitation & cleanliness",
+      "stratum": "relevant",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 1912,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: הדברת יתושים.",
+      "expected_category": "Sanitation & cleanliness",
+      "stratum": "relevant",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 1932,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: הדברת מקקים.",
+      "expected_category": "Sanitation & cleanliness",
+      "stratum": "relevant",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 2008,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: הדברת עשביה.",
+      "expected_category": "Sanitation & cleanliness",
+      "stratum": "relevant",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 612,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: מדרכת אספלט.",
+      "expected_category": null,
+      "stratum": "ambiguous",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 108,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: מטרד עשן / ריח.",
+      "expected_category": "Other",
+      "stratum": "relevant",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 182,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: מטרד רעש מכבישים.",
+      "expected_category": "Other",
+      "stratum": "relevant",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 620,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: מכסה בריכת מים - תקלה.",
+      "expected_category": "Planning & construction",
+      "stratum": "relevant",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 632,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: מכסה כוך ביוב - תקלה.",
+      "expected_category": "Planning & construction",
+      "stratum": "relevant",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 2060,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: מפגעים בטיילת.",
+      "expected_category": "Planning & construction",
+      "stratum": "relevant",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 136,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: מפוח עלים.",
+      "expected_category": null,
+      "stratum": "ambiguous",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 2032,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: ניקיון החוף.",
+      "expected_category": "Sanitation & cleanliness",
+      "stratum": "relevant",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 2040,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: תקלת חשמל בחוף.",
+      "expected_category": "Planning & construction",
+      "stratum": "relevant",
+      "label_provenance": "ai_reference"
+    },
+    {
+      "source_row": 2052,
+      "text": "קריאת שירות למוקד 106, עיריית תל אביב-יפו. תת נושא עירוני: תקלת מים / ביוב בחוף.",
+      "expected_category": "Planning & construction",
+      "stratum": "relevant",
+      "label_provenance": "ai_reference"
+    }
+  ]
+}

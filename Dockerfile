@@ -1,4 +1,4 @@
-ARG PYTHON_IMAGE=python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3
+ARG PYTHON_IMAGE=python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
 FROM ${PYTHON_IMAGE} AS build
 WORKDIR /build
 COPY pyproject.toml LICENSE ./

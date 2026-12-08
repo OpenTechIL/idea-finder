@@ -7,20 +7,47 @@ permissions:
 jobs:
   checks:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
       matrix:
         python: ['3.11', '3.13']
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
           cache: pip
           cache-dependency-path: pyproject.toml
-      - run: python -m pip install -e '.[dev]'
+      - run: python -m pip install -e '.[dev,production]'
       - run: ruff check .
       - run: ruff format --check .
       - run: mypy
       - run: pytest -q
       - run: idea-finder ingest --provider demo
       - run: idea-finder export
+
+  infrastructure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - run: python -m pip install 'ansible-core>=2.19,<2.22'
+      - run: infra/validate.sh
+      - name: Build the production container
+        run: docker compose --env-file .env.example build --pull app
+      - name: Scan the production container for fixable high and critical vulnerabilities
+        run: |
+          docker save idea-finder:local --output "$RUNNER_TEMP/idea-finder.tar"
+          docker run --rm --mount "type=bind,src=$RUNNER_TEMP/idea-finder.tar,dst=/scan.tar,readonly" \
+            aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
+            image --input /scan.tar --scanners vuln \
+            --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1
+      - name: Test the Compose stack and SQLite recovery
+        run: infra/smoke.sh

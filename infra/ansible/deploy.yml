@@ -1,0 +1,173 @@
+---
+- name: Deploy Idea Finder on Linux with Docker Compose and systemd
+  hosts: idea_finder
+  become: true
+  serial: 1
+  vars_files:
+    - "{{ idea_finder_vault_file | default('vault.yml') }}"
+  vars:
+    deployment_dir: /opt/idea-finder
+    project_dir: "{{ playbook_dir }}/../.."
+    backup_retention_days: 14
+    ollama_model: "qwen2.5:3b"
+    ollama_pull_model: false
+    provider: ollama
+    dashboard_port: 8000
+    grafana_port: 3000
+    compose_command:
+      - docker
+      - compose
+      - --env-file
+      - "{{ deployment_dir }}/.env"
+      - -f
+      - "{{ deployment_dir }}/compose.yaml"
+      - -f
+      - "{{ deployment_dir }}/compose.secrets.yaml"
+      - --profile
+      - monitoring
+  tasks:
+    - name: Validate deployment inputs
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.system == 'Linux'
+          - ansible_facts.service_mgr == 'systemd'
+          - deployment_dir is match('^/[a-zA-Z0-9_/-]+$')
+          - backup_retention_days | int >= 1
+          - provider in ['ollama', 'openai', 'demo']
+          - ollama_model is match('^[a-zA-Z0-9._:/-]+$')
+          - dashboard_port | int in range(1, 65536)
+          - grafana_port | int in range(1, 65536)
+          - dashboard_port | int != grafana_port | int
+    - name: Validate required secrets
+      ansible.builtin.assert:
+        that:
+          - vault_grafana_password | length >= 16
+          - provider != 'openai' or vault_openai_api_key | default('') | length > 0
+      no_log: true
+
+    - name: Check Docker daemon access
+      ansible.builtin.command: docker info --format json
+      changed_when: false
+
+    - name: Check Docker Compose availability
+      ansible.builtin.command: docker compose version
+      changed_when: false
+
+    - name: Check Docker Buildx availability
+      ansible.builtin.command: docker buildx version
+      changed_when: false
+
+    - name: Create application and secret directories
+      ansible.builtin.file:
+        path: "{{ deployment_dir }}/{{ item.name }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "{{ item.mode }}"
+      loop:
+        - {name: "", mode: "0755"}
+        - {name: infra, mode: "0755"}
+        - {name: secrets, mode: "0700"}
+
+    - name: Copy build and Compose inputs
+      ansible.builtin.copy:
+        src: "{{ project_dir }}/{{ item }}"
+        dest: "{{ deployment_dir }}/{{ item }}"
+        owner: root
+        group: root
+        mode: "0644"
+      loop: [Dockerfile, .dockerignore, pyproject.toml, LICENSE, compose.yaml, compose.secrets.yaml]
+
+    - name: Copy package and monitoring files
+      ansible.builtin.copy:
+        src: "{{ project_dir }}/{{ item }}"
+        dest: "{{ deployment_dir }}/{{ item }}"
+        owner: root
+        group: root
+        mode: "0644"
+        directory_mode: "0755"
+      loop: [src/, infra/prometheus/, infra/grafana/]
+
+    - name: Install runtime secrets
+      ansible.builtin.copy:
+        content: "{{ item.value }}"
+        dest: "{{ deployment_dir }}/secrets/{{ item.name }}"
+        owner: root
+        group: "{{ item.gid }}"
+        mode: "0440"
+      loop:
+        - {name: grafana_password, gid: "472", value: "{{ vault_grafana_password }}"}
+        - {name: openai_api_key, gid: "10001", value: "{{ vault_openai_api_key | default('') }}"}
+        - {name: nyc_open_data_token, gid: "10001", value: "{{ vault_nyc_open_data_token | default('') }}"}
+      no_log: true
+      register: runtime_secrets
+
+    - name: Install deployment environment
+      ansible.builtin.template:
+        src: environment.j2
+        dest: "{{ deployment_dir }}/.env"
+        owner: root
+        group: root
+        mode: "0600"
+
+    - name: Validate rendered Compose configuration
+      ansible.builtin.command:
+        argv: "{{ compose_command + ['config', '--quiet'] }}"
+        chdir: "{{ deployment_dir }}"
+      changed_when: false
+
+    - name: Start services and wait for health checks
+      ansible.builtin.command:
+        argv: "{{ compose_command + ['up', '--detach', '--build', '--wait', '--wait-timeout', '180'] + (['--force-recreate'] if runtime_secrets.changed else []) }}"
+        chdir: "{{ deployment_dir }}"
+      register: compose_up
+      changed_when: compose_up.stderr is search('(?m)^.* (Built|Created|Recreated|Started)$')
+
+    - name: Verify dashboard readiness over loopback
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ dashboard_port }}/readyz"
+        use_proxy: false
+
+    - name: Verify Grafana health over loopback
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ grafana_port }}/api/health"
+        use_proxy: false
+      register: grafana_health
+      until: grafana_health.status == 200 and grafana_health.json.database == 'ok'
+      retries: 10
+      delay: 3
+
+    - name: Check whether the configured model is available
+      ansible.builtin.command:
+        argv: "{{ compose_command + ['exec', '-T', 'ollama', 'ollama', 'show', ollama_model] }}"
+      register: model_status
+      changed_when: false
+      failed_when: false
+      when: ollama_pull_model | bool
+
+    - name: Download the configured model when requested
+      ansible.builtin.command:
+        argv: "{{ compose_command + ['exec', '-T', 'ollama', 'ollama', 'pull', ollama_model] }}"
+      when: ollama_pull_model | bool and model_status.rc != 0
+
+    - name: Install SQLite backup units
+      ansible.builtin.template:
+        src: "{{ item }}.j2"
+        dest: "/etc/systemd/system/{{ item }}"
+        owner: root
+        group: root
+        mode: "0644"
+      loop: [idea-finder-backup.service, idea-finder-backup.timer]
+      register: backup_units
+
+    - name: Enable the daily SQLite backup timer
+      ansible.builtin.systemd_service:
+        name: idea-finder-backup.timer
+        daemon_reload: "{{ backup_units.changed }}"
+        enabled: true
+        state: "{{ 'restarted' if backup_units.changed else 'started' }}"
+
+    - name: Create and restore-verify a baseline backup
+      ansible.builtin.systemd_service:
+        name: idea-finder-backup.service
+        state: started

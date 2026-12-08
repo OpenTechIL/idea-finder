@@ -1,0 +1,20 @@
+ARG PYTHON_IMAGE=python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3
+FROM ${PYTHON_IMAGE} AS build
+WORKDIR /build
+COPY pyproject.toml LICENSE ./
+COPY src ./src
+RUN python -m venv /opt/venv \
+    && /opt/venv/bin/python -m pip install --no-cache-dir --only-binary=:all: '.[production]' \
+    && /opt/venv/bin/python -m pip check
+
+FROM ${PYTHON_IMAGE} AS runtime
+ENV PATH="/opt/venv/bin:${PATH}" PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
+    IDEA_FINDER_DB=/var/lib/idea-finder/ideas.sqlite3
+RUN groupadd --gid 10001 app && useradd --uid 10001 --gid 10001 --no-create-home app \
+    && install -d -m 0750 -o app -g app /var/lib/idea-finder /backups
+COPY --from=build /opt/venv /opt/venv
+USER 10001:10001
+EXPOSE 8000
+HEALTHCHECK --interval=15s --timeout=4s --start-period=20s \
+    CMD ["python", "-m", "idea_finder.operations", "probe"]
+CMD ["gunicorn", "--bind=0.0.0.0:8000", "--workers=1", "--threads=4", "--worker-tmp-dir=/tmp", "--config=python:idea_finder.gunicorn_config", "idea_finder.operations:production_app()"]

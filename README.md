@@ -190,3 +190,8 @@ uses their total duration. Memory is the highest sampled Ollama model allocation
 after a successful live call, in bytes, when the server exposes it. Temporary
 inference allocations and other processes are outside that measurement. Cached
 calls have no performance samples. [Ollama running-model API](https://docs.ollama.com/api/ps)
+
+## Production operations
+
+Use the [operations guide](infra/OPERATIONS.md) for Docker Compose with Ollama, Prometheus and
+Grafana, automated SQLite backups and recovery, and Ansible deployment to a Linux server.

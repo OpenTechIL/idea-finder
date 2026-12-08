@@ -1,0 +1,4 @@
+# Copy to vault.yml, set values, then encrypt that file with ansible-vault.
+vault_grafana_password: ""
+vault_openai_api_key: ""
+vault_nyc_open_data_token: ""

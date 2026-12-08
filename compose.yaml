@@ -1,0 +1,104 @@
+x-app: &app
+  image: ${IDEA_FINDER_IMAGE:-idea-finder:local}
+  build: .
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs: [/tmp:rw,noexec,nosuid,nodev,mode=1777]
+  logging: &logging
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  app:
+    <<: *app
+    environment:
+      IDEA_FINDER_PROVIDER: ${IDEA_FINDER_PROVIDER:-ollama}
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:3b}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      IDEA_FINDER_SOURCES: ${IDEA_FINDER_SOURCES:-haifa106}
+      IDEA_FINDER_INTERVAL: ${IDEA_FINDER_INTERVAL:-86400}
+    ports: ["127.0.0.1:${IDEA_FINDER_PORT:-8000}:8000"]
+    volumes: [database:/var/lib/idea-finder]
+    restart: unless-stopped
+
+  ollama:
+    image: ${OLLAMA_IMAGE:-ollama/ollama:0.40.21@sha256:8079c3b9ed3c128e1eb2f5f59157f5ad895b7050eb8a9fcd4c06f496b282c3fd}
+    entrypoint: ["/bin/ollama", "serve"]
+    read_only: true
+    tmpfs: [/tmp:rw,nosuid,nodev,mode=1777]
+    environment:
+      HOME: /models
+      OLLAMA_MODELS: /models
+      OLLAMA_HOST: 0.0.0.0:11434
+    volumes:
+      - type: volume
+        source: ollama
+        target: /models
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: [CMD, /bin/ollama, list]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+    logging: *logging
+
+  prometheus:
+    image: ${PROMETHEUS_IMAGE:-prom/prometheus:v3.13.6-distroless@sha256:87693aa00ec4c4460b9ee0d24ae687a456c6c05a3969a6ef094e5252789fd1e7}
+    profiles: [monitoring]
+    read_only: true
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      # This is the writable home owned by the distroless image's nonroot user.
+      - prometheus:/home/nonroot
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/home/nonroot/data
+      - --storage.tsdb.retention.time=15d
+      - --storage.tsdb.retention.size=2GB
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    logging: *logging
+
+  grafana:
+    image: ${GRAFANA_IMAGE:-grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101}
+    profiles: [monitoring]
+    ports: ["127.0.0.1:${GRAFANA_PORT:-3000}:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_password
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+    secrets: [grafana_password]
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafana:/var/lib/grafana
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    logging: *logging
+
+  backup:
+    <<: *app
+    profiles: [ops]
+    entrypoint: [python, -m, idea_finder.backup]
+    healthcheck:
+      disable: true
+    volumes: [database:/var/lib/idea-finder, backups:/backups]
+
+secrets:
+  grafana_password:
+    file: ${GRAFANA_PASSWORD_FILE:-./secrets/grafana_password}
+
+volumes:
+  database:
+  ollama:
+  prometheus:
+  grafana:
+  backups:

@@ -62,6 +62,7 @@ def production_app() -> Flask:
     def ready() -> tuple[dict[str, str], int]:
         try:
             with store.connect() as conn:
+                conn.execute("PRAGMA busy_timeout=1000")
                 for table in ("results", "evidence", "snapshots"):
                     conn.execute(f"SELECT 1 FROM {table} LIMIT 1").fetchone()
         except sqlite3.Error:

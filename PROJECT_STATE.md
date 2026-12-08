@@ -16,12 +16,13 @@
   logging and Prometheus metrics. Existing CLI and dashboard behavior is preserved.
 - Added online SQLite snapshots, restore verification, retention and atomic offline
   recovery with preservation of the previous database.
-- Runtime verification passed with 21 tests, Ruff and mypy. Container orchestration,
-  CI and deployment are being verified separately.
+- Runtime verification passed with 21 tests, Ruff and mypy.
 - Added digest-pinned container defaults, Compose with Ollama and monitoring, CI with a Trivy
   gate, and Ansible deployment with Vault-backed credentials and a daily systemd backup timer.
 - Local verification passed for the Gunicorn HTTP smoke test, JSON log privacy, SQLite restore
   and export comparison, Compose configuration, official image manifests, Grafana JSON,
-  Ansible syntax, rendered systemd units, and Git whitespace checks.
+  Ansible syntax, rendered systemd units, workflow syntax and Git whitespace checks. A clean
+  production package install passed `pip check` and the HTTP smoke test. A disposable Docker
+  project verified Compose's ephemeral loopback networking.
 - Full container execution and the Trivy gate still require completed registry downloads.
   GitHub Actions and deployment to a Linux target have not been exercised.

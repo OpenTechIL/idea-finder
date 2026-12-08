@@ -8,3 +8,13 @@
   and Markdown reports with live latency, throughput and sampled model allocation.
 - Verified with 16 automated tests, Ruff, mypy and Git whitespace checks. For future prompt
   development, use the pilot split and reserve held-out for evaluation after settings are fixed.
+
+## DevOps infrastructure
+
+- `feature/devops-infrastructure` builds on `feature/model-evaluation` at `6f2cecf`.
+- Added the opt-in Gunicorn entry point with SQLite readiness, structured request
+  logging and Prometheus metrics. Existing CLI and dashboard behavior is preserved.
+- Added online SQLite snapshots, restore verification, retention and atomic offline
+  recovery with preservation of the previous database.
+- Runtime verification passed with 21 tests, Ruff and mypy. Container orchestration,
+  CI and deployment are being verified separately.

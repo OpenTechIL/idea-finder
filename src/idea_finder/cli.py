@@ -14,6 +14,7 @@ from pydantic import ValidationError
 
 from idea_finder.analyzer import Analyzer, DemoAnalyzer, OllamaAnalyzer, OpenAIAnalyzer
 from idea_finder.collection import SOURCES, collect
+from idea_finder.config import secret
 from idea_finder.dashboard import create_app
 from idea_finder.pipeline import ingest
 from idea_finder.scrapers import Source
@@ -82,9 +83,11 @@ def run(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
                 parser.error("The demo classifier works only with the bundled synthetic records.")
             analyzer = DemoAnalyzer()
         elif args.provider == "openai":
-            key = os.getenv("OPENAI_API_KEY")
+            key = secret("OPENAI_API_KEY")
             if not key:
-                parser.error("Set OPENAI_API_KEY before using the OpenAI provider.")
+                parser.error(
+                    "Set OPENAI_API_KEY or OPENAI_API_KEY_FILE before using the OpenAI provider."
+                )
             analyzer = OpenAIAnalyzer(key, os.getenv("OPENAI_MODEL") or "gpt-4o-mini")
         with httpx.Client(
             timeout=httpx.Timeout(120, connect=10),
@@ -99,7 +102,7 @@ def run(args: argparse.Namespace, parser: argparse.ArgumentParser) -> int:
                 )
             source: Source = SampleSource(args.file)
             if args.source == "nyc311":
-                source = NYC311Source(client, os.getenv("NYC_OPEN_DATA_APP_TOKEN"))
+                source = NYC311Source(client, secret("NYC_OPEN_DATA_APP_TOKEN"))
             elif args.source == "telaviv106-sample":
                 source = TelAviv106Sample(PublicHTTP(client))
             print(json.dumps(ingest(source, analyzer, Store(args.db), args.limit)))

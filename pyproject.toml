@@ -19,7 +19,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8,<10", "ruff>=0.11,<1", "mypy>=1.15,<3"]
+dev = ["municipal-idea-finder[production]", "pytest>=8,<10", "ruff>=0.11,<1", "mypy>=1.15,<3"]
+production = ["gunicorn>=23,<27", "prometheus-client>=0.21,<1"]
 
 [project.scripts]
 idea-finder = "idea_finder.cli:main"

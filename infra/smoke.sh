@@ -22,6 +22,14 @@ trap cleanup EXIT
 "${compose[@]}" up --detach --wait --wait-timeout 180 --no-build
 "${compose[@]}" exec -T app idea-finder ingest --provider demo
 "${compose[@]}" exec -T app python -m idea_finder.operations probe
+"${compose[@]}" exec -T app python - <<'PYOLLAMA'
+import json
+import os
+from urllib.request import urlopen
+
+with urlopen(os.environ["OLLAMA_BASE_URL"] + "/api/tags", timeout=5) as response:
+    assert isinstance(json.load(response)["models"], list)
+PYOLLAMA
 app_address=$("${compose[@]}" port app 8000)
 grafana_address=$("${compose[@]}" port grafana 3000)
 curl --fail --silent --show-error "http://$app_address/?lang=he&q=smoke-private-query" >/dev/null

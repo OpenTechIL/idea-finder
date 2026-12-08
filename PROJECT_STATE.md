@@ -24,5 +24,10 @@
   Ansible syntax, rendered systemd units, workflow syntax and Git whitespace checks. A clean
   production package install passed `pip check` and the HTTP smoke test. A disposable Docker
   project verified Compose's ephemeral loopback networking.
-- Full container execution and the Trivy gate still require completed registry downloads.
-  GitHub Actions and deployment to a Linux target have not been exercised.
+- Verified the cached Python image against its pinned digest and built the app image locally.
+  The disposable app and backup services passed readiness, metrics, structured logs, online
+  backup, and offline restore with identical exports. The Compose app also reached a temporary
+  Ollama 0.40.19 container over the service network.
+- The pinned full stack is pending service image downloads. The first Trivy scan reported
+  fixable Debian and pip-vendored vulnerabilities. GitHub Actions and deployment to a Linux
+  target have not been exercised.

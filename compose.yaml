@@ -4,7 +4,7 @@ x-app: &app
   read_only: true
   cap_drop: [ALL]
   security_opt: [no-new-privileges:true]
-  tmpfs: [/tmp:rw,noexec,nosuid,nodev,mode=1777]
+  tmpfs: ["/tmp:rw,noexec,nosuid,nodev,mode=1777"]
   logging: &logging
     driver: json-file
     options:
@@ -29,7 +29,7 @@ services:
     image: ${OLLAMA_IMAGE:-ollama/ollama:0.40.21@sha256:8079c3b9ed3c128e1eb2f5f59157f5ad895b7050eb8a9fcd4c06f496b282c3fd}
     entrypoint: ["/bin/ollama", "serve"]
     read_only: true
-    tmpfs: [/tmp:rw,nosuid,nodev,mode=1777]
+    tmpfs: ["/tmp:rw,nosuid,nodev,mode=1777"]
     environment:
       HOME: /models
       OLLAMA_MODELS: /models

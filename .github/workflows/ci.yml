@@ -47,7 +47,8 @@ jobs:
           docker save idea-finder:local --output "$RUNNER_TEMP/idea-finder.tar"
           docker run --rm --mount "type=bind,src=$RUNNER_TEMP/idea-finder.tar,dst=/scan.tar,readonly" \
             aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
-            image --input /scan.tar --scanners vuln \
+            image --input /scan.tar --scanners vuln --timeout 10m \
+            --db-repository ghcr.io/aquasecurity/trivy-db:2,mirror.gcr.io/aquasec/trivy-db:2 \
             --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1
       - name: Test the Compose stack and SQLite recovery
         run: infra/smoke.sh

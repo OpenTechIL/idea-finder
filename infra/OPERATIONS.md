@@ -111,3 +111,5 @@ image on fixable high and critical vulnerabilities reported by Trivy.
 
 The image defaults and scanner use multi-platform digests. Update tags and digests together,
 then rerun validation, the image scan, and the stack smoke test.
+
+Run `docker compose build --no-cache app` to refresh Debian packages with the same base image digest.

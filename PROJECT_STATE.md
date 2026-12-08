@@ -28,6 +28,7 @@
   The disposable app and backup services passed readiness, metrics, structured logs, online
   backup, and offline restore with identical exports. The Compose app also reached a temporary
   Ollama 0.40.19 container over the service network.
-- The pinned full stack is pending service image downloads. The first Trivy scan reported
-  fixable Debian and pip-vendored vulnerabilities. GitHub Actions and deployment to a Linux
-  target have not been exercised.
+- Applied Debian security updates and removed pip from the runtime image. The rebuilt image
+  passed the containerized app and recovery checks and the Trivy gate with zero fixable
+  HIGH or CRITICAL findings. The pinned full stack is pending service image downloads.
+  GitHub Actions and deployment to a Linux target have not been exercised.

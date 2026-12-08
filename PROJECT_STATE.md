@@ -26,15 +26,13 @@
   project verified Compose's ephemeral loopback networking.
 - Verified the cached Python image against its pinned digest and built the app image locally.
   The disposable app and backup services passed readiness, metrics, structured logs, online
-  backup, and offline restore with identical exports. The Compose app also reached a temporary
-  Ollama 0.40.19 container over the service network.
+  backup, and offline restore with identical exports.
 - Applied Debian security updates, removed pip from the runtime image, and moved to a
   verified, digest-pinned Debian 13 Python base. The final image has zero Trivy critical
   findings and zero fixable HIGH or CRITICAL findings. The broader scan reports 11 distinct
   HIGH advisories across Debian packages with no reported fix.
-- The full smoke script passed with digest-pinned Grafana and Prometheus and a temporary
-  Ollama 0.40.19 image. It verified Grafana provisioning and file-backed login, a live
-  Prometheus scrape through Grafana, the app-to-Ollama API, and SQLite recovery.
-- The default Ollama 0.40.21 container remains unverified. The mirror connection dropped
-  during the final layer download, and Docker Hub timed out on that layer. GitHub Actions
-  and deployment to a Linux target have not been exercised.
+- `infra/smoke.sh` passed locally with the exact default Compose stack, including digest-pinned
+  Ollama 0.40.21, Prometheus, and Grafana. It verified the app-to-Ollama API, Grafana provisioning
+  and file-backed login, a live Prometheus scrape through Grafana, and identical SQLite exports
+  after backup and recovery.
+- GitHub Actions and deployment to a Linux target have not been exercised.

@@ -5,6 +5,7 @@ import os
 import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
+from threading import BoundedSemaphore
 from time import monotonic
 from urllib.request import urlopen
 
@@ -13,6 +14,7 @@ from prometheus_client import (
     CONTENT_TYPE_LATEST,
     CollectorRegistry,
     Counter,
+    Gauge,
     Histogram,
     ProcessCollector,
     generate_latest,
@@ -37,7 +39,7 @@ class JsonFormatter(logging.Formatter):
 
 
 def production_app() -> Flask:
-    store = Store(Path(os.environ["IDEA_FINDER_DB"]))
+    store = Store(Path(os.environ["IDEA_FINDER_DB"]), timeout=0.25)
     app = create_app(store)
     registry = CollectorRegistry()
     ProcessCollector(registry=registry)
@@ -54,6 +56,11 @@ def production_app() -> Flask:
         registry=registry,
     )
 
+    slots = BoundedSemaphore(int(os.getenv("IDEA_FINDER_DASHBOARD_SLOTS", "3")))
+    active = Gauge("idea_finder_dashboard_active", "Admitted dashboard requests", registry=registry)
+    readiness = Gauge("idea_finder_ready", "Latest SQLite readiness result", registry=registry)
+    busy = Counter("idea_finder_sqlite_busy", "SQLite contention failures", registry=registry)
+
     @app.get("/healthz")
     def live() -> dict[str, str]:
         return {"status": "ok"}
@@ -62,11 +69,12 @@ def production_app() -> Flask:
     def ready() -> tuple[dict[str, str], int]:
         try:
             with store.connect() as conn:
-                conn.execute("PRAGMA busy_timeout=1000")
                 for table in ("results", "evidence", "snapshots"):
                     conn.execute(f"SELECT 1 FROM {table} LIMIT 1").fetchone()
         except sqlite3.Error:
+            readiness.set(0)
             return {"status": "unavailable"}, 503
+        readiness.set(1)
         return {"status": "ok"}, 200
 
     @app.get("/metrics")
@@ -74,8 +82,28 @@ def production_app() -> Flask:
         return Response(generate_latest(registry), content_type=CONTENT_TYPE_LATEST)
 
     @app.before_request
-    def start() -> None:
+    def start() -> Response | None:
         g.started_at = monotonic()
+        if request.endpoint == "dashboard":
+            if not slots.acquire(blocking=False):
+                return unavailable("overloaded")
+            g.dashboard_slot = True
+            active.inc()
+        return None
+
+    def unavailable(status: str) -> Response:
+        return Response(
+            json.dumps({"status": status}),
+            503,
+            headers={"Retry-After": "1"},
+            mimetype="application/json",
+        )
+
+    @app.teardown_request
+    def release(_error: BaseException | None) -> None:
+        if g.pop("dashboard_slot", False):
+            active.dec()
+            slots.release()
 
     @app.after_request
     def observe(response: Response) -> Response:
@@ -99,9 +127,14 @@ def production_app() -> Flask:
         return response
 
     @app.errorhandler(Exception)
-    def internal_error(error: Exception) -> HTTPException | tuple[dict[str, str], int]:
+    def internal_error(error: Exception) -> HTTPException | Response | tuple[dict[str, str], int]:
         if isinstance(error, HTTPException):
             return error
+        if isinstance(error, sqlite3.OperationalError):
+            code = getattr(error, "sqlite_errorcode", 0)
+            if code & 255 in {sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED}:
+                busy.inc()
+                return unavailable("database_busy")
         app.logger.error(
             "request_failed", extra={"fields": {"exception_type": type(error).__name__}}
         )

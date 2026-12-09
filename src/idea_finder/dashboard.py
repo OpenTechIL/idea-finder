@@ -69,6 +69,17 @@ def create_app(store: Store) -> Flask:
 
     @app.get("/")
     def dashboard() -> str:
+        city = request.args.get("city", "")
+        category = request.args.get("category", "")
+        source = request.args.get("source", "")
+        query = request.args.get("q", "").strip()
+        folded_query = query.casefold()
+        score = request.args.get("min_score", "1")
+        language = "he" if request.args.get("lang") == "he" else "en"
+        labels = HEBREW if language == "he" else ENGLISH
+        if score not in {"1", "2", "3", "4", "5"}:
+            abort(400, "Minimum potential must be between 1 and 5.")
+
         rows = store.results()
         current_month = datetime.now(ZoneInfo("Asia/Jerusalem")).strftime("%Y-%m")
         evidence = [row for row in store.evidence() if row.period < current_month]
@@ -79,15 +90,6 @@ def create_app(store: Store) -> Flask:
             {row["insight"].category for row in rows} | {row.category for row in evidence}
         )
         sources = sorted({row["source"] for row in rows} | {row.source for row in evidence})
-        city = request.args.get("city", "")
-        category = request.args.get("category", "")
-        source = request.args.get("source", "")
-        query = request.args.get("q", "").strip()
-        score = request.args.get("min_score", "1")
-        language = "he" if request.args.get("lang") == "he" else "en"
-        labels = HEBREW if language == "he" else ENGLISH
-        if score not in {"1", "2", "3", "4", "5"}:
-            abort(400, "Minimum potential must be between 1 and 5.")
 
         def label(value: str) -> str:
             return labels.get(value, value)
@@ -99,16 +101,19 @@ def create_app(store: Store) -> Flask:
                 (not city or city == row_city)
                 and (not category or category == row_category)
                 and (not source or source == row_source)
-                and any(
-                    query.casefold() in token.casefold()
-                    for token in (
-                        row_city or "",
-                        label(row_city or ""),
-                        row_category,
-                        label(row_category),
-                        row_source,
-                        label(row_source),
-                        *search,
+                and (
+                    not folded_query
+                    or any(
+                        folded_query in token.casefold()
+                        for token in (
+                            row_city or "",
+                            label(row_city or ""),
+                            row_category,
+                            label(row_category),
+                            row_source,
+                            label(row_source),
+                            *search,
+                        )
                     )
                 )
             )

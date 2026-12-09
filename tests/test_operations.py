@@ -98,3 +98,50 @@ def test_restore_replaces_damaged_database_and_preserves_previous_file(tmp_path)
     assert previous is not None
     assert previous.read_bytes() == b"damaged"
     verify(database)
+
+
+def test_dashboard_sheds_load_and_releases_admission(tmp_path, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+
+    monkeypatch.setenv("IDEA_FINDER_DB", str(tmp_path / "ideas.db"))
+    monkeypatch.setenv("IDEA_FINDER_DASHBOARD_SLOTS", "1")
+    app = production_app()
+    entered, release = Event(), Event()
+    original = Store.results
+
+    def delayed(store):
+        entered.set()
+        assert release.wait(5)
+        return original(store)
+
+    monkeypatch.setattr(Store, "results", delayed)
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        admitted = executor.submit(app.test_client().get, "/")
+        try:
+            assert entered.wait(5)
+            response = app.test_client().get("/")
+            assert response.status_code == 503
+            assert response.headers["Retry-After"] == "1"
+            assert app.test_client().get("/readyz").status_code == 200
+        finally:
+            release.set()
+        assert admitted.result().status_code == 200
+    assert app.test_client().get("/").status_code == 200
+
+
+def test_inference_does_not_hold_database_writer(tmp_path):
+    from idea_finder.analyzer import DemoAnalyzer
+    from idea_finder.scrapers.sample import SampleSource
+
+    store = Store(tmp_path / "ideas.db", timeout=0.1)
+
+    class ConcurrentWriter(DemoAnalyzer):
+        def analyze(self, text):
+            with store.connect() as conn:
+                conn.execute("BEGIN IMMEDIATE")
+                conn.execute("INSERT INTO snapshots VALUES ('concurrent', NULL, 1)")
+            return super().analyze(text)
+
+    assert store.record(SampleSource().fetch(1)[0], ConcurrentWriter()) == "relevant"
+    assert store.snapshot("concurrent") == (None, 1)

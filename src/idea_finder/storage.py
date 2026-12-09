@@ -1,6 +1,6 @@
 import sqlite3
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from pathlib import Path
 from typing import TypedDict
 
@@ -19,8 +19,9 @@ class Result(TypedDict):
 
 
 class Store:
-    def __init__(self, path: Path) -> None:
+    def __init__(self, path: Path, *, timeout: float = 5) -> None:
         self.path = path
+        self.timeout = timeout
         path.parent.mkdir(parents=True, exist_ok=True)
         with self.connect() as conn:
             conn.execute("PRAGMA journal_mode=WAL")
@@ -96,7 +97,7 @@ class Store:
 
     @contextmanager
     def connect(self) -> Iterator[sqlite3.Connection]:
-        conn = sqlite3.connect(self.path, timeout=90)
+        conn = sqlite3.connect(self.path, timeout=self.timeout)
         conn.row_factory = sqlite3.Row
         try:
             with conn:
@@ -105,25 +106,37 @@ class Store:
             conn.close()
 
     def record(self, post: Post, analyzer: Analyzer) -> str:
-        # Serialize writers across the lookup and model call. WAL keeps reads available.
+        # Coordinate ingestion across processes without holding the SQLite writer lock.
+        lock_path = self.path.resolve().with_suffix(self.path.suffix + ".ingest.lock")
+        with closing(sqlite3.connect(lock_path, timeout=130)) as lock, lock:
+            lock.execute("BEGIN IMMEDIATE")
+            return self._record(post, analyzer)
+
+    def _record(self, post: Post, analyzer: Analyzer) -> str:
+        identity = (analyzer.name, post.source, post.external_id, str(post.url))
+        predicate = "provider = ? AND ((source = ? AND external_id = ?) OR url = ?)"
+        with self.connect() as conn:
+            existing = conn.execute(f"SELECT 1 FROM results WHERE {predicate}", identity).fetchone()
+        analysis = (
+            None
+            if existing
+            else Analysis.model_validate_json(analyzer.analyze(post.text).model_dump_json())
+        )
         with self.connect() as conn:
             conn.execute("BEGIN IMMEDIATE")
             duplicate = conn.execute(
-                """UPDATE results SET comments = ?, likes = ?
-                   WHERE provider = ? AND ((source = ? AND external_id = ?) OR url = ?)""",
-                (
-                    post.comments,
-                    post.likes,
-                    analyzer.name,
-                    post.source,
-                    post.external_id,
-                    str(post.url),
-                ),
+                f"""UPDATE results SET comments = ?, likes = ? WHERE {predicate}
+                    AND (comments IS NOT ? OR likes IS NOT ?)""",
+                (post.comments, post.likes, *identity, post.comments, post.likes),
             )
-            if duplicate.rowcount:
+            if (
+                duplicate.rowcount
+                or conn.execute(f"SELECT 1 FROM results WHERE {predicate}", identity).fetchone()
+            ):
                 return "skipped"
-
-            analysis = Analysis.model_validate_json(analyzer.analyze(post.text).model_dump_json())
+            # An offline restore or external deletion may have invalidated the initial lookup.
+            if analysis is None:
+                raise RuntimeError("Existing classification disappeared. Retry ingestion.")
             insight = analysis.insight
             conn.execute(
                 """INSERT INTO results

@@ -1,3 +1,7 @@
+# Bound the accepted sockets and the kernel listen backlog for this threaded worker.
+worker_connections = 32
+backlog = 32
+
 logconfig_dict = {
     "version": 1,
     "disable_existing_loggers": False,

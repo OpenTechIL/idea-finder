@@ -1,5 +1,6 @@
 import json
 import re
+from time import sleep
 from typing import Protocol
 
 import httpx
@@ -135,7 +136,13 @@ class OllamaAnalyzer:
         }
 
     def analyze(self, text: str) -> Analysis:
-        response = self.client.post(self.endpoint, json=self.request_payload(text))
+        payload = self.request_payload(text)
+        try:
+            response = self.client.post(self.endpoint, json=payload)
+        except (httpx.ConnectError, httpx.ConnectTimeout):
+            # A connection failure precedes submission. Read timeouts may leave inference running.
+            sleep(0.2)
+            response = self.client.post(self.endpoint, json=payload)
         response.raise_for_status()
         output = OllamaResponse.model_validate_json(response.content)
         if not output.done or output.done_reason != "stop":

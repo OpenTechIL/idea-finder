@@ -1,0 +1,78 @@
+{
+  "rows": 400,
+  "sqlite_bytes": 159744,
+  "stages": [
+    {
+      "concurrency": 1,
+      "requests": 120,
+      "statuses": {
+        "200": 120
+      },
+      "error_rate": 0.0,
+      "throughput": 107.13199051548685,
+      "successful_per_second": 107.13199051548685,
+      "units_per_second": 20026504.383031502,
+      "p50_ms": 10.634900000013658,
+      "p95_ms": 11.496067999928528,
+      "p99_ms": 13.49291099995753,
+      "worker_cpu_cores": 0.9461031052025314,
+      "worker_rss_bytes": 77066240
+    },
+    {
+      "concurrency": 4,
+      "requests": 120,
+      "statuses": {
+        "200": 52,
+        "503": 68
+      },
+      "error_rate": 0.5666666666666667,
+      "throughput": 257.03592524079056,
+      "successful_per_second": 111.38223427100925,
+      "units_per_second": 13895625.58034051,
+      "p50_ms": 0.8293459999322295,
+      "p95_ms": 38.10184200006006,
+      "p99_ms": 55.5674210000916,
+      "worker_cpu_cores": 1.1129832416721712,
+      "worker_rss_bytes": 80670720
+    },
+    {
+      "concurrency": 8,
+      "requests": 120,
+      "statuses": {
+        "200": 45,
+        "503": 75
+      },
+      "error_rate": 0.625,
+      "throughput": 198.57560033985587,
+      "successful_per_second": 74.46585012744595,
+      "units_per_second": 18612466.197904646,
+      "p50_ms": 2.2901350000665843,
+      "p95_ms": 59.962278999933005,
+      "p99_ms": 68.187670000043,
+      "worker_cpu_cores": 1.1573710577658807,
+      "worker_rss_bytes": 80539648
+    },
+    {
+      "concurrency": 16,
+      "requests": 120,
+      "statuses": {
+        "503": 102,
+        "200": 18
+      },
+      "error_rate": 0.85,
+      "throughput": 763.201098948677,
+      "successful_per_second": 114.48016484230155,
+      "units_per_second": 4936670.908412148,
+      "p50_ms": 5.629955000017617,
+      "p95_ms": 18.87110500001654,
+      "p99_ms": 63.40029199998298,
+      "worker_cpu_cores": 1.1406199706775932,
+      "worker_rss_bytes": 80662528
+    }
+  ],
+  "host": {
+    "platform": "Linux-7.3.7-2-cachyos-x86_64-with-glibc2.44",
+    "python": "3.14.10",
+    "available_cpus": 8
+  }
+}

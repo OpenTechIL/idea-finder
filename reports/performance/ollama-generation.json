@@ -1,0 +1,101 @@
+{
+  "model": {
+    "name": "gemma3:1b",
+    "model": "gemma3:1b",
+    "modified_at": "2026-08-22T13:51:27.3818878+03:00",
+    "size": 815319791,
+    "digest": "8648f39daa8fbf5b18c7b4e6a8fb4990c692751d49917417b8842ca5758e7ffc",
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "gemma3",
+      "families": [
+        "gemma3"
+      ],
+      "parameter_size": "999.89M",
+      "quantization_level": "Q4_K_M",
+      "context_length": 32768,
+      "embedding_length": 1152,
+      "runner": "ggml"
+    },
+    "capabilities": [
+      "completion"
+    ]
+  },
+  "parallel": 1,
+  "workload": "generation",
+  "cold": {
+    "concurrency": 1,
+    "requests": 1,
+    "statuses": {
+      "200": 1
+    },
+    "error_rate": 0.0,
+    "throughput": 0.2744095074080318,
+    "successful_per_second": 0.2744095074080318,
+    "successful_p95_ms": 3639.014454000062,
+    "units_per_second": 13.171656355585528,
+    "p50_ms": 3639.014454000062,
+    "p95_ms": 3639.014454000062,
+    "p99_ms": 3639.014454000062
+  },
+  "stages": [
+    {
+      "concurrency": 1,
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "error_rate": 0.0,
+      "throughput": 0.44160520233326345,
+      "successful_per_second": 0.44160520233326345,
+      "successful_p95_ms": 2467.5635869998587,
+      "units_per_second": 21.197049711996645,
+      "p50_ms": 2105.4203260000577,
+      "p95_ms": 2467.5635869998587,
+      "p99_ms": 2467.5635869998587,
+      "ollama_loaded_bytes": 883173621,
+      "ollama_vram_bytes": 0
+    },
+    {
+      "concurrency": 2,
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "error_rate": 0.0,
+      "throughput": 0.5379624769203386,
+      "successful_per_second": 0.5379624769203386,
+      "successful_p95_ms": 3942.394266999827,
+      "units_per_second": 25.822198892176253,
+      "p50_ms": 3476.057890999982,
+      "p95_ms": 3942.394266999827,
+      "p99_ms": 3942.394266999827,
+      "ollama_loaded_bytes": 883173621,
+      "ollama_vram_bytes": 0
+    },
+    {
+      "concurrency": 4,
+      "requests": 4,
+      "statuses": {
+        "200": 4
+      },
+      "error_rate": 0.0,
+      "throughput": 0.5063688399696886,
+      "successful_per_second": 0.5063688399696886,
+      "successful_p95_ms": 7884.065882999948,
+      "units_per_second": 24.305704318545054,
+      "p50_ms": 3881.508659000019,
+      "p95_ms": 7884.065882999948,
+      "p99_ms": 7884.065882999948,
+      "ollama_loaded_bytes": 883173621,
+      "ollama_vram_bytes": 0
+    }
+  ],
+  "version": "0.40.19",
+  "host": {
+    "platform": "Linux-7.3.7-2-cachyos-x86_64-with-glibc2.44",
+    "python": "3.14.10",
+    "available_cpus": 8
+  }
+}

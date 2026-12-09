@@ -1,0 +1,43 @@
+{
+  "rows": 400,
+  "sqlite_bytes": 159744,
+  "stages": [
+    {
+      "concurrency": 1,
+      "requests": 120,
+      "statuses": {
+        "200": 120
+      },
+      "error_rate": 0.0,
+      "throughput": 106.69436860285037,
+      "successful_per_second": 106.69436860285037,
+      "units_per_second": 19944698.406036627,
+      "p50_ms": 10.601014000030773,
+      "p95_ms": 11.702745000093273,
+      "p99_ms": 13.369363000037993,
+      "worker_cpu_cores": 0.9421757876120195,
+      "worker_rss_bytes": 77099008
+    },
+    {
+      "concurrency": 2,
+      "requests": 120,
+      "statuses": {
+        "200": 120
+      },
+      "error_rate": 0.0,
+      "throughput": 104.6464170756776,
+      "successful_per_second": 104.6464170756776,
+      "units_per_second": 19561868.683207642,
+      "p50_ms": 20.15164099998401,
+      "p95_ms": 24.561725000012302,
+      "p99_ms": 52.3738780000258,
+      "worker_cpu_cores": 1.0635112476243407,
+      "worker_rss_bytes": 78426112
+    }
+  ],
+  "host": {
+    "platform": "Linux-7.3.7-2-cachyos-x86_64-with-glibc2.44",
+    "python": "3.14.10",
+    "available_cpus": 8
+  }
+}

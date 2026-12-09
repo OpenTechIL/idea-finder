@@ -1,0 +1,75 @@
+{
+  "rows": 400,
+  "sqlite_bytes": 159744,
+  "stages": [
+    {
+      "concurrency": 1,
+      "requests": 120,
+      "statuses": {
+        "200": 120
+      },
+      "error_rate": 0.0,
+      "throughput": 101.60151590816764,
+      "successful_per_second": 101.60151590816764,
+      "units_per_second": 18992676.1732615,
+      "p50_ms": 11.275407999960407,
+      "p95_ms": 12.228255999957582,
+      "p99_ms": 14.035353000053874,
+      "worker_cpu_cores": 0.9395677473716123,
+      "worker_rss_bytes": 77160448
+    },
+    {
+      "concurrency": 4,
+      "requests": 120,
+      "statuses": {
+        "200": 120
+      },
+      "error_rate": 0.0,
+      "throughput": 79.99249921000485,
+      "successful_per_second": 79.99249921000485,
+      "units_per_second": 14953237.854823837,
+      "p50_ms": 46.58515299990995,
+      "p95_ms": 79.88205800006654,
+      "p99_ms": 92.46363399995516,
+      "worker_cpu_cores": 1.3995550534573442,
+      "worker_rss_bytes": 81293312
+    },
+    {
+      "concurrency": 8,
+      "requests": 120,
+      "statuses": {
+        "200": 120
+      },
+      "error_rate": 0.0,
+      "throughput": 78.075408594673,
+      "successful_per_second": 78.075408594673,
+      "units_per_second": 14594870.354828008,
+      "p50_ms": 98.4781039999234,
+      "p95_ms": 133.6742859999731,
+      "p99_ms": 150.32915400001912,
+      "worker_cpu_cores": 1.437488107834858,
+      "worker_rss_bytes": 81305600
+    },
+    {
+      "concurrency": 16,
+      "requests": 120,
+      "statuses": {
+        "200": 120
+      },
+      "error_rate": 0.0,
+      "throughput": 77.5608182152097,
+      "successful_per_second": 77.5608182152097,
+      "units_per_second": 14498676.431423793,
+      "p50_ms": 197.2782450000068,
+      "p95_ms": 241.6750410000077,
+      "p99_ms": 252.97932399996625,
+      "worker_cpu_cores": 1.4213128365223655,
+      "worker_rss_bytes": 81494016
+    }
+  ],
+  "host": {
+    "platform": "Linux-7.3.7-2-cachyos-x86_64-with-glibc2.44",
+    "python": "3.14.10",
+    "available_cpus": 8
+  }
+}

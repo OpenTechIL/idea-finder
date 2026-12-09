@@ -195,3 +195,7 @@ calls have no performance samples. [Ollama running-model API](https://docs.ollam
 
 Use the [operations guide](infra/OPERATIONS.md) for Docker Compose with Ollama, Prometheus and
 Grafana, automated SQLite backups and recovery, and Ansible deployment to a Linux server.
+
+Use the [performance and reliability guide](infra/performance/README.md) for local benchmarks,
+fault drills, SLOs, and incident response. See the [technical report](reports/performance-reliability.md)
+for measured results and their limits.

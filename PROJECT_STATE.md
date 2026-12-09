@@ -36,3 +36,18 @@
   and file-backed login, a live Prometheus scrape through Grafana, and identical SQLite exports
   after backup and recovery.
 - GitHub Actions and deployment to a Linux target have not been exercised.
+
+## Performance and reliability
+
+- `feature/performance-reliability` extends the DevOps branch at `6573821`.
+- Dashboard admission, socket limits, SQLite timeout and Ollama queue bounds limit
+  overload. A separate ingestion lock preserves deduplication while releasing the live
+  database writer during inference.
+- See [performance operations](infra/performance/README.md) for workload commands,
+  proposed objectives and runbooks, and [local measurements](reports/performance-reliability.md)
+  for results and limitations.
+- Verified 26 tests, Ruff, mypy, HTTP load and CI budget runs, the image build,
+  infrastructure validation, the pinned monitoring and restore smoke test, and all
+  five disposable Compose fault scenarios. CPU-only Ollama results are local.
+- Next production validation needs representative traffic, the deployment model
+  and hardware, ingress telemetry, and observation of the proposed SLOs.

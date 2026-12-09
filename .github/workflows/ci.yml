@@ -41,16 +41,25 @@ jobs:
           python-version: '3.13'
       - run: python -m pip install 'ansible-core>=2.19,<2.22'
       - run: infra/validate.sh
+      - name: Scan committed source for secrets
+        run: infra/security/scan-secrets.sh
       - name: Build the production container
         run: docker compose --env-file .env.example build --pull app
       - name: Scan the production container for fixable high and critical vulnerabilities
         run: |
           docker save idea-finder:local --output "$RUNNER_TEMP/idea-finder.tar"
+          mkdir "$RUNNER_TEMP/security"
           docker run --rm --mount "type=bind,src=$RUNNER_TEMP/idea-finder.tar,dst=/scan.tar,readonly" \
+            --mount "type=bind,src=$RUNNER_TEMP/security,dst=/security" \
             aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
             image --input /scan.tar --scanners vuln --timeout 10m \
             --db-repository ghcr.io/aquasecurity/trivy-db:2,mirror.gcr.io/aquasec/trivy-db:2 \
-            --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1
+            --format json --output /security/audit.json
+          docker run --rm --network none \
+            --mount "type=bind,src=$RUNNER_TEMP/security,dst=/security" \
+            aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
+            convert --format cyclonedx --output /security/sbom.cdx.json /security/audit.json
+          python infra/security/audit-report.py "$RUNNER_TEMP/security" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Test the Compose stack and SQLite recovery
         run: infra/smoke.sh
       - name: Verify isolated fault recovery

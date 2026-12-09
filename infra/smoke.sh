@@ -20,6 +20,24 @@ cleanup() {
 trap cleanup EXIT
 
 "${compose[@]}" up --detach --wait --wait-timeout 180 --no-build
+"${compose[@]}" exec -T app python - <<'PYISOLATION'
+import os
+import tempfile
+from pathlib import Path
+
+status = dict(line.split(":", 1) for line in Path("/proc/self/status").read_text().splitlines())
+assert os.getuid() == 10001
+assert status["NoNewPrivs"].strip() == "1"
+for field in ("CapEff", "CapPrm", "CapBnd"):
+    assert int(status[field], 16) == 0
+root_mount = next(line.split() for line in Path("/proc/self/mountinfo").read_text().splitlines()
+                  if line.split()[4] == "/")
+assert "ro" in root_mount[5].split(",")
+assert not Path("/var/run/docker.sock").exists()
+with tempfile.TemporaryFile(dir=Path(os.environ["IDEA_FINDER_DB"]).parent) as scratch:
+    assert scratch.write(b"volume write probe") == 18
+print("App runtime isolation verified")
+PYISOLATION
 "${compose[@]}" exec -T app idea-finder ingest --provider demo
 "${compose[@]}" exec -T app python -m idea_finder.operations probe
 "${compose[@]}" exec -T app python - <<'PYOLLAMA'

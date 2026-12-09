@@ -202,3 +202,7 @@ for measured results and their limits.
 
 The [security assessment](reports/security-hardening.md) records the trust boundaries,
 local security checks, and structured classification results.
+
+The [Kubernetes deployment guide](infra/kubernetes/README.md) covers Helm and Argo CD.
+See the [Kind verification report](reports/kubernetes-gitops.md) for observed rollout
+and recovery behavior.

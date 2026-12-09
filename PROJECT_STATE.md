@@ -65,3 +65,15 @@
   smoke test, all five fault drills, zero secret scanner findings, and a 116-component
   CycloneDX inventory. The local advisory database download timed out through the
   primary and mirror registries. Verify the vulnerability verdict in CI.
+
+## Kubernetes and GitOps
+
+- `feature/kubernetes-gitops` extends `feature/security-hardening` at `de5fb91`.
+- Added a Helm chart and scoped Argo CD templates. Stateful workloads use singleton
+  Recreate updates. Compose is unchanged.
+- The existing Kind cluster passed full-stack and app-only rollout, missing-image
+  failure, rollback, and pod replacement drills. SQLite export and claim identity
+  survived rollback. Monitoring, security boundaries, and Ollama reachability passed.
+- See the [deployment guide](infra/kubernetes/README.md) and
+  [verification report](reports/kubernetes-gitops.md). Live Argo reconciliation,
+  GitHub Actions, and production storage, ingress, and inference remain unverified.

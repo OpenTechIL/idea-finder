@@ -1,7 +1,8 @@
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from flask import Flask, abort, render_template, request
+from flask import Flask, Response, abort, render_template, request
+from pydantic import HttpUrl, ValidationError
 
 from idea_finder.patterns import HEBREW_TOPICS, recurring_reports, trends
 from idea_finder.storage import Result, Store
@@ -66,6 +67,26 @@ ENGLISH = {
 
 def create_app(store: Store) -> Flask:
     app = Flask(__name__)
+
+    @app.after_request
+    def secure_response(response: Response) -> Response:
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'none'; style-src 'self'; base-uri 'none'; "
+            "frame-ancestors 'none'; form-action 'self'"
+        )
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        return response
+
+    @app.template_filter("source_url")
+    def source_url(value: str | HttpUrl) -> str | None:
+        # Legacy SQLite rows can bypass the validation used on ingestion.
+        try:
+            url = HttpUrl(value)
+        except ValidationError:
+            return None
+        return str(url) if url.username is None and url.password is None else None
 
     @app.get("/")
     def dashboard() -> str:

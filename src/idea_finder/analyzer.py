@@ -112,17 +112,18 @@ class OllamaAnalyzer:
         self.model = model
         version = "106-pilot-v2" if pilot else "json-v2"
         self.name = f"ollama:{model}:{version}"
+        self.schema = Analysis.model_json_schema()
         self.instructions = (
             (PILOT_PROMPT if pilot else PROMPT)
             + "\nReturn one JSON object matching this schema: "
-            + json.dumps(Analysis.model_json_schema())
+            + json.dumps(self.schema)
         )
 
     def request_payload(self, text: str) -> dict[str, object]:
         return {
             "model": self.model,
             "stream": False,
-            "format": "json",
+            "format": self.schema,
             "messages": [
                 {"role": "system", "content": self.instructions},
                 {

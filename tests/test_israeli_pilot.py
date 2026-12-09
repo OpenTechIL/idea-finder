@@ -44,7 +44,7 @@ def test_tel_aviv_pilot_to_dashboard(tmp_path: Path) -> None:
         model_calls += 1
         assert request.url.path == "/api/chat"
         body = json.loads(request.content)
-        assert body["format"] == "json"
+        assert body["format"]["required"] == ["insight"]
         assert "בדיקת סף" in body["messages"][0]["content"]
         assert "תחזוקת תחנות אוטובוס" in body["messages"][0]["content"]
         assert TOPICS[0] in body["messages"][1]["content"]

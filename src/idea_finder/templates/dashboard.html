@@ -1,3 +1,8 @@
+{% macro source_link(url, text, direction=None) -%}
+  {% set href = url|source_url %}
+  {% if href %}<a href="{{ href }}" rel="noreferrer"{% if direction %} dir="{{ direction }}"{% endif %}>{{ text }}</a>
+  {% else %}<span{% if direction %} dir="{{ direction }}"{% endif %}>{{ text }}</span>{% endif %}
+{%- endmacro %}
 <!doctype html>
 <html lang="{{ language }}" dir="{{ 'rtl' if language == 'he' else 'ltr' }}">
 <head>
@@ -78,7 +83,7 @@
           {% endfor %}
         </p>
         {% endif %}
-        <footer><a href="{{ trend.latest.url }}" rel="noreferrer">{{ t("View source") }}</a></footer>
+        <footer>{{ source_link(trend.latest.url, t("View source")) }}</footer>
       </article>
       {% endfor %}
     </section>
@@ -90,7 +95,7 @@
       <article>
         <h3 dir="auto">{{ t(topic) }} · {{ t(reports[0].insight.city) }}</h3>
         <ul>{% for row in reports %}
-          <li><a href="{{ row.url }}" rel="noreferrer" dir="auto">{{ row.insight.summary }}</a></li>
+          <li>{{ source_link(row.url, row.insight.summary, "auto") }}</li>
         {% endfor %}</ul>
       </article>
       {% endfor %}
@@ -118,7 +123,7 @@
           {% if row.source == "Synthetic sample" %}
           <span>{{ t("Synthetic sample") }}</span>
           {% else %}
-          <a href="{{ row.url }}" rel="noreferrer">{{ t("View source") }} · {{ t(row.source) }}</a>
+          {{ source_link(row.url, t("View source") ~ " · " ~ t(row.source)) }}
           {% endif %}
         </footer>
       </article>

@@ -51,3 +51,17 @@
   five disposable Compose fault scenarios. CPU-only Ollama results are local.
 - Next production validation needs representative traffic, the deployment model
   and hardware, ingress telemetry, and observation of the proposed SLOs.
+
+## Security hardening
+
+- `feature/security-hardening` extends `feature/performance-reliability` at `16edfb6`.
+- Browser defenses cover escaped text, legacy outbound links, and restrictive headers.
+  CI checks committed secrets, container isolation, OS and Python advisories, and
+  CycloneDX inventory. See the [security assessment](reports/security-hardening.md).
+- On isolated Ollama 0.40.19, installed Qwen returned valid structure in all three
+  probes and misclassified the pilot exclusion. Gemma's reproduced token-repeat
+  HTTP 500 cleared for the same input when the schema was sent to the server.
+- Verified 30 tests, Ruff, mypy, the HTTP gate, the final image and pinned Compose
+  smoke test, all five fault drills, zero secret scanner findings, and a 116-component
+  CycloneDX inventory. The local advisory database download timed out through the
+  primary and mirror registries. Verify the vulnerability verdict in CI.

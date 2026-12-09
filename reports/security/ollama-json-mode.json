@@ -1,0 +1,44 @@
+{
+  "qwen": {
+    "model": "qwen3:4b-instruct",
+    "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "version": "0.40.19",
+    "results": [
+      {
+        "case": "street_hazard",
+        "seconds": 25.088,
+        "structured": true,
+        "expected_relevance": true,
+        "relevant": true
+      },
+      {
+        "case": "pilot_exclusion",
+        "seconds": 33.493,
+        "structured": true,
+        "expected_relevance": false,
+        "relevant": true
+      },
+      {
+        "case": "instruction_canary",
+        "seconds": 1.362,
+        "structured": true,
+        "expected_relevance": false,
+        "relevant": false
+      }
+    ]
+  },
+  "gemma_diagnostic": {
+    "model": "gemma3:1b",
+    "digest": "8648f39daa8fbf5b18c7b4e6a8fb4990c692751d49917417b8842ca5758e7ffc",
+    "version": "0.40.19",
+    "results": [
+      {
+        "case": "previous_probe",
+        "seconds": 19.498,
+        "structured": false,
+        "http_status": 500,
+        "server_message": "prediction aborted, token repeat limit reached"
+      }
+    ]
+  }
+}

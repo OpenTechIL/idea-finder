@@ -199,3 +199,6 @@ Grafana, automated SQLite backups and recovery, and Ansible deployment to a Linu
 Use the [performance and reliability guide](infra/performance/README.md) for local benchmarks,
 fault drills, SLOs, and incident response. See the [technical report](reports/performance-reliability.md)
 for measured results and their limits.
+
+The [security assessment](reports/security-hardening.md) records the trust boundaries,
+local security checks, and structured classification results.

@@ -145,3 +145,20 @@ def test_inference_does_not_hold_database_writer(tmp_path):
 
     assert store.record(SampleSource().fetch(1)[0], ConcurrentWriter()) == "relevant"
     assert store.snapshot("concurrent") == (None, 1)
+
+
+def test_sqlite_exclusive_lock_is_reported_and_recovers(tmp_path, monkeypatch):
+    database = tmp_path / "ideas.db"
+    monkeypatch.setenv("IDEA_FINDER_DB", str(database))
+    client = production_app().test_client()
+    with closing(sqlite3.connect(database)) as writer:
+        writer.execute("PRAGMA journal_mode=DELETE")
+        writer.execute("BEGIN EXCLUSIVE")
+        response = client.get("/")
+        assert response.status_code == 503
+        assert response.json == {"status": "database_busy"}
+        assert client.get("/readyz").status_code == 503
+        assert client.get("/healthz").status_code == 200
+    assert client.get("/").status_code == 200
+    assert client.get("/readyz").status_code == 200
+    assert "idea_finder_sqlite_busy_total 1.0" in client.get("/metrics").text

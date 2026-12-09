@@ -25,6 +25,7 @@ jobs:
       - run: ruff format --check .
       - run: mypy
       - run: pytest -q
+      - run: python infra/performance/benchmark.py http --concurrency 1 2 --gate
       - run: idea-finder ingest --provider demo
       - run: idea-finder export
 
@@ -52,3 +53,5 @@ jobs:
             --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1
       - name: Test the Compose stack and SQLite recovery
         run: infra/smoke.sh
+      - name: Verify isolated fault recovery
+        run: infra/performance/chaos.sh

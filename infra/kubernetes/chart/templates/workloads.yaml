@@ -1,0 +1,176 @@
+{{- $root := . }}
+{{- range $name, $component := include "idea.components" . | fromYaml }}
+{{- $values := index $root.Values $name }}
+{{- $meta := dict "root" $root "component" $name }}
+{{- $fullname := printf "%s-%s" $root.Release.Name $name }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $fullname }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  revisionHistoryLimit: 3
+  progressDeadlineSeconds: 240
+  selector:
+    matchLabels:
+      {{- include "idea.selector" $meta | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "idea.selector" $meta | nindent 8 }}
+      {{- if or (eq $name "prometheus") (eq $name "grafana") }}
+      annotations:
+        checksum/monitoring: {{ include (print $root.Template.BasePath "/monitoring.yaml") $root | sha256sum }}
+      {{- end }}
+    spec:
+      serviceAccountName: {{ $root.Release.Name }}
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      {{- with $root.Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: {{ $component.uid }}
+        runAsGroup: {{ $component.gid }}
+        fsGroup: {{ $component.gid }}
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: {{ $name }}
+          image: {{ required (printf "%s.image is required" $name) $values.image | quote }}
+          imagePullPolicy: {{ $values.imagePullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ $component.port }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            {{- toYaml $values.resources | nindent 12 }}
+          startupProbe:
+            httpGet: {path: {{ $component.live }}, port: http}
+            periodSeconds: 2
+            failureThreshold: 45
+          readinessProbe:
+            httpGet: {path: {{ $component.ready }}, port: http}
+            periodSeconds: 3
+            timeoutSeconds: 2
+          livenessProbe:
+            httpGet: {path: {{ $component.live }}, port: http}
+            periodSeconds: 10
+            timeoutSeconds: 2
+          {{- if eq $name "app" }}
+          env:
+            - {name: IDEA_FINDER_DB, value: /var/lib/idea-finder/ideas.sqlite3}
+            {{- if or $values.ollamaURL $root.Values.ollama.enabled }}
+            - {name: OLLAMA_BASE_URL, value: {{ default (printf "http://%s-ollama:11434" $root.Release.Name) $values.ollamaURL | quote }}}
+            {{- end }}
+            - {name: OLLAMA_MODEL, value: {{ $values.model | quote }}}
+            {{- if $values.existingSecret }}
+            - {name: OPENAI_API_KEY_FILE, value: /run/credentials/openai_api_key}
+            - {name: NYC_OPEN_DATA_APP_TOKEN_FILE, value: /run/credentials/nyc_open_data_token}
+            {{- end }}
+          {{- else if eq $name "ollama" }}
+          command: ["/bin/ollama", "serve"]
+          env:
+            - {name: HOME, value: /models}
+            - {name: OLLAMA_MODELS, value: /models}
+            - {name: OLLAMA_HOST, value: "0.0.0.0:11434"}
+            - {name: OLLAMA_NUM_PARALLEL, value: "1"}
+            - {name: OLLAMA_MAX_QUEUE, value: "8"}
+            - {name: OLLAMA_MAX_LOADED_MODELS, value: "1"}
+          {{- else if eq $name "prometheus" }}
+          args:
+            - --config.file=/etc/idea-monitoring/prometheus.yml
+            - --storage.tsdb.path=/home/nonroot/data
+            - --storage.tsdb.retention.size=2GB
+            - --storage.tsdb.retention.time=15d
+          {{- else }}
+          env:
+            - {name: GF_SECURITY_ADMIN_PASSWORD__FILE, value: /run/credentials/admin-password}
+            - {name: GF_USERS_ALLOW_SIGN_UP, value: "false"}
+            - {name: GF_AUTH_ANONYMOUS_ENABLED, value: "false"}
+          {{- end }}
+          volumeMounts:
+            - {name: data, mountPath: {{ $component.path }}}
+            - {name: tmp, mountPath: /tmp}
+            {{- if eq $name "prometheus" }}
+            - {name: monitoring, mountPath: /etc/idea-monitoring, readOnly: true}
+            {{- else if eq $name "grafana" }}
+            - {name: monitoring, mountPath: /etc/grafana/provisioning, readOnly: true}
+            - {name: credentials, mountPath: /run/credentials, readOnly: true}
+            {{- else if and (eq $name "app") $values.existingSecret }}
+            - {name: credentials, mountPath: /run/credentials, readOnly: true}
+            {{- end }}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ default $fullname $values.storage.existingClaim }}
+        - name: tmp
+          emptyDir:
+            sizeLimit: 128Mi
+        {{- if eq $name "prometheus" }}
+        - name: monitoring
+          configMap:
+            name: {{ $root.Release.Name }}-monitoring
+            items:
+              - {key: prometheus.yml, path: prometheus.yml}
+        {{- else if eq $name "grafana" }}
+        - name: monitoring
+          configMap:
+            name: {{ $root.Release.Name }}-monitoring
+            items:
+              - {key: datasource.yml, path: datasources/prometheus.yml}
+              - {key: providers.yml, path: dashboards/providers.yml}
+              - {key: idea-finder.json, path: files/idea-finder.json}
+        - name: credentials
+          secret:
+            secretName: {{ required "grafana.existingSecret is required" $values.existingSecret }}
+            defaultMode: 0440
+            items:
+              - {key: admin-password, path: admin-password}
+        {{- else if and (eq $name "app") $values.existingSecret }}
+        - name: credentials
+          secret:
+            secretName: {{ $values.existingSecret }}
+            defaultMode: 0440
+        {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $fullname }}
+spec:
+  selector:
+    {{- include "idea.selector" $meta | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ $component.port }}
+      targetPort: http
+{{- if not $values.storage.existingClaim }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $fullname }}
+  annotations:
+    helm.sh/resource-policy: keep
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  accessModes: [{{ $values.storage.accessMode }}]
+  {{- if ne $values.storage.storageClassName nil }}
+  storageClassName: {{ $values.storage.storageClassName | quote }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ $values.storage.size }}
+{{- end }}
+{{- end }}

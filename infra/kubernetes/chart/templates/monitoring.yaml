@@ -1,0 +1,31 @@
+{{- if .Values.monitoring.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-monitoring
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 15s
+    scrape_configs:
+      - job_name: idea-finder
+        static_configs:
+          - targets: ["{{ .Release.Name }}-app:8000"]
+  datasource.yml: |
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        uid: prometheus
+        type: prometheus
+        access: proxy
+        url: http://{{ .Release.Name }}-prometheus:9090
+        isDefault: true
+  providers.yml: |
+    apiVersion: 1
+    providers:
+      - name: idea-finder
+        options:
+          path: /etc/grafana/provisioning/files
+  idea-finder.json: |
+    {{- .Files.Get "files/idea-finder.json" | nindent 4 }}
+{{- end }}

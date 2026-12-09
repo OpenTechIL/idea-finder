@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: idea-finder
+  namespace: argocd
+spec:
+  project: idea-finder
+  source:
+    repoURL: https://github.com/OpenTechIL/idea-finder.git
+    targetRevision: feature/kubernetes-gitops
+    path: infra/kubernetes/chart
+    helm:
+      valuesObject:
+        app:
+          # Replace with a registry digest before syncing.
+          image: registry.example.com/idea-finder:replace-me
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: idea-finder
+  syncPolicy:
+    syncOptions:
+      - PruneLast=true

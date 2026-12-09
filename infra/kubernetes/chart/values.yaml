@@ -1,0 +1,46 @@
+app:
+  image: idea-finder:local
+  imagePullPolicy: IfNotPresent
+  existingSecret: ""
+  model: qwen2.5:3b
+  ollamaURL: ""
+  storage: {size: 2Gi, storageClassName: null, accessMode: ReadWriteOnce, existingClaim: ""}
+  resources:
+    requests: {cpu: 250m, memory: 192Mi}
+    limits: {cpu: "1", memory: 512Mi}
+ollama:
+  enabled: true
+  image: ollama/ollama:0.40.21@sha256:8079c3b9ed3c128e1eb2f5f59157f5ad895b7050eb8a9fcd4c06f496b282c3fd
+  imagePullPolicy: IfNotPresent
+  storage: {size: 12Gi, storageClassName: null, accessMode: ReadWriteOnce, existingClaim: ""}
+  resources:
+    requests: {cpu: 500m, memory: 512Mi}
+    limits: {cpu: "2", memory: 6Gi}
+monitoring:
+  enabled: true
+prometheus:
+  image: prom/prometheus:v3.13.6-distroless@sha256:87693aa00ec4c4460b9ee0d24ae687a456c6c05a3969a6ef094e5252789fd1e7
+  imagePullPolicy: IfNotPresent
+  storage: {size: 4Gi, storageClassName: null, accessMode: ReadWriteOnce, existingClaim: ""}
+  resources:
+    requests: {cpu: 100m, memory: 128Mi}
+    limits: {cpu: 500m, memory: 512Mi}
+grafana:
+  image: grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101
+  imagePullPolicy: IfNotPresent
+  existingSecret: idea-finder-grafana-admin
+  storage: {size: 2Gi, storageClassName: null, accessMode: ReadWriteOnce, existingClaim: ""}
+  resources:
+    requests: {cpu: 100m, memory: 128Mi}
+    limits: {cpu: 500m, memory: 512Mi}
+imagePullSecrets: []
+network:
+  dnsNamespace: kube-system
+  dnsPodLabels: {k8s-app: kube-dns}
+  # Entries are NetworkPolicyPeer objects. Set exact namespace and pod selectors
+  # for a trusted ingress controller if using one.
+  appIngressPeers: []
+  grafanaIngressPeers: []
+  # Explicit operator-managed NetworkPolicyPeer allowlists for outbound HTTPS.
+  appHTTPSPeers: []
+  ollamaHTTPSPeers: []

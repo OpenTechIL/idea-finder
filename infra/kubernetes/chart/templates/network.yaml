@@ -1,0 +1,65 @@
+{{- $root := . }}
+{{- range $name, $component := include "idea.components" . | fromYaml }}
+{{- $ingress := list }}
+{{- if and (eq $name "app") $root.Values.monitoring.enabled }}
+{{- $ingress = append $ingress (dict "podSelector" (dict "matchLabels" (include "idea.selector" (dict "root" $root "component" "prometheus") | fromYaml))) }}
+{{- else if eq $name "ollama" }}
+{{- $ingress = append $ingress (dict "podSelector" (dict "matchLabels" (include "idea.selector" (dict "root" $root "component" "app") | fromYaml))) }}
+{{- else if eq $name "prometheus" }}
+{{- $ingress = append $ingress (dict "podSelector" (dict "matchLabels" (include "idea.selector" (dict "root" $root "component" "grafana") | fromYaml))) }}
+{{- end }}
+{{- $ingress = concat $ingress (default (list) (index $root.Values.network (printf "%sIngressPeers" $name))) }}
+{{- $destination := "" }}
+{{- if and (eq $name "app") $root.Values.ollama.enabled }}
+{{- $destination = "ollama" }}
+{{- else if eq $name "grafana" }}
+{{- $destination = "prometheus" }}
+{{- else if eq $name "prometheus" }}
+{{- $destination = "app" }}
+{{- end }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $root.Release.Name }}-{{ $name }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "idea.selector" (dict "root" $root "component" $name) | nindent 6 }}
+  policyTypes: [Ingress, Egress]
+  {{- with $ingress }}
+  ingress:
+    - from:
+        {{- toYaml . | nindent 8 }}
+      ports:
+        - {port: {{ $component.port }}, protocol: TCP}
+  {{- else }}
+  ingress: []
+  {{- end }}
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ $root.Values.network.dnsNamespace | quote }}
+          podSelector:
+            matchLabels:
+              {{- toYaml $root.Values.network.dnsPodLabels | nindent 14 }}
+      ports:
+        - {port: 53, protocol: UDP}
+        - {port: 53, protocol: TCP}
+    {{- if $destination }}
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "idea.selector" (dict "root" $root "component" $destination) | nindent 14 }}
+      ports:
+        - port: {{ (index (include "idea.components" $root | fromYaml) $destination).port }}
+          protocol: TCP
+    {{- end }}
+    {{- with index $root.Values.network (printf "%sHTTPSPeers" $name) }}
+    - to:
+        {{- toYaml . | nindent 8 }}
+      ports:
+        - {port: 443, protocol: TCP}
+    {{- end }}
+{{- end }}

@@ -31,7 +31,7 @@ jobs:
 
   infrastructure:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -64,3 +64,30 @@ jobs:
         run: infra/smoke.sh
       - name: Verify isolated fault recovery
         run: infra/performance/chaos.sh
+      - name: Install pinned Kubernetes verification tools
+        env:
+          TOOL_BIN: ${{ runner.temp }}/idea-kubernetes-bin
+        run: |
+          mkdir -p "$TOOL_BIN"
+          curl -fsSL --max-time 90 https://get.helm.sh/helm-v3.21.1-linux-amd64.tar.gz -o "$TOOL_BIN/helm.tar.gz"
+          curl -fsSL --max-time 90 https://github.com/kubernetes-sigs/kind/releases/download/v0.31.0/kind-linux-amd64 -o "$TOOL_BIN/kind"
+          curl -fsSL --max-time 90 https://dl.k8s.io/release/v1.35.0/bin/linux/amd64/kubectl -o "$TOOL_BIN/kubectl"
+          cd "$TOOL_BIN"
+          sha256sum -c <<'CHECKSUMS'
+          a349c62d6ab2d5d11f044fc0d3afa6deed7d27cc7d5c351f536b169d9fc2cc1a  helm.tar.gz
+          eb244cbafcc157dff60cf68693c14c9a75c4e6e6fedaf9cd71c58117cb93e3fa  kind
+          a2e984a18a0c063279d692533031c1eff93a262afcc0afdc517375432d060989  kubectl
+          CHECKSUMS
+          tar -xzf helm.tar.gz --strip-components=1 linux-amd64/helm
+          chmod +x kind kubectl
+          echo "$TOOL_BIN" >> "$GITHUB_PATH"
+      - name: Validate the chart and verify Kubernetes rollout and rollback
+        run: |
+          set -o pipefail
+          trap 'kind delete cluster --name idea-ci' EXIT
+          kind create cluster --name idea-ci --wait 120s \
+            --image kindest/node:v1.35.0@sha256:452d707d4862f52530247495d180205e029056831160e22870e37e3f6c1ac31f
+          docker image save --platform linux/amd64 idea-finder:local | \
+            docker exec -i idea-ci-control-plane ctr -n k8s.io images import --platform linux/amd64 -
+          infra/kubernetes/check.sh kind-idea-ci \
+            --set app.imagePullPolicy=Never,ollama.enabled=false,monitoring.enabled=false

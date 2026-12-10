@@ -76,7 +76,7 @@
         owner: root
         group: root
         mode: "0644"
-      loop: [Dockerfile, .dockerignore, pyproject.toml, LICENSE, compose.yaml, compose.secrets.yaml]
+      loop: [Dockerfile, .dockerignore, pyproject.toml, LICENSE, compose.yaml, compose.secrets.yaml, compose.minimal.yaml]
 
     - name: Copy package and monitoring files
       ansible.builtin.copy:

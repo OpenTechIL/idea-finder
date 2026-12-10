@@ -1,0 +1,9 @@
+# The web app and SQLite PVC run locally. Configure an external inference endpoint if needed.
+ollama:
+  enabled: false
+monitoring:
+  enabled: false
+app:
+  resources:
+    requests: {cpu: 100m, memory: 64Mi}
+    limits: {cpu: 500m, memory: 128Mi}

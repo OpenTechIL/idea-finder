@@ -4,8 +4,9 @@ set -euo pipefail
 umask 077
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 dr=$PWD/infra/disaster-recovery
-[[ $# == 1 && $1 =~ ^(compose|kubernetes)$ ]]
+[[ $# == 1 && $1 =~ ^(compose|compose-minimal|kubernetes)$ ]]
 backend=$1
+image=${DR_DRILL_IMAGE:-idea-finder:local}
 work=$(mktemp -d /tmp/idea-dr-XXXXXXXX)
 id=${work##*-}
 id=${id,,}
@@ -23,7 +24,8 @@ export DR_KUBECONFIG=$work/kubeconfig DR_CONTEXT=kind-$target
 unset COMPOSE_PROFILES
 config=$work/input/config
 recover=("$dr/recover.sh")
-compose=(timeout 180 docker compose -p "$target" --env-file "$work/cleanup.env")
+compose=(timeout 180 docker compose -p "$target" -f compose.yaml --env-file "$work/cleanup.env")
+if [[ $backend == compose-minimal ]]; then compose+=(-f compose.minimal.yaml); fi
 printf 'IDEA_FINDER_PORT=0\n' > "$work/cleanup.env"
 kube=(kubectl --kubeconfig "$DR_KUBECONFIG" --context "$DR_CONTEXT" -n "$target")
 cluster_owned=0
@@ -42,10 +44,11 @@ provision() {
     cp "$dr/terraform/main.tf" "$state_dir/"
     terraform -chdir="$state_dir" init -input=false -no-color
     terraform -chdir="$state_dir" apply -auto-approve -input=false -no-color \
-        -var="cluster=$target" -var="kubeconfig=$DR_KUBECONFIG"
+        -var="cluster=$target" -var="kubeconfig=$DR_KUBECONFIG" -var="app_image=$image"
 }
-if [[ $backend == compose ]]; then
-    printf 'IDEA_FINDER_PORT=0\nOLLAMA_MODEL=dr-config-canary\nOLLAMA_IMAGE=ollama/ollama:0.40.21\n' > "$config"
+if [[ $backend == compose* ]]; then
+    printf 'IDEA_FINDER_PORT=0\nOLLAMA_MODEL=dr-config-canary\nIDEA_FINDER_IMAGE=%s\nOLLAMA_IMAGE=ollama/ollama:0.40.21\n' \
+        "$image" > "$config"
     cluster_check=$(docker compose ls --all --format json)
     if [[ $cluster_check == *"\"$target\""* ]]; then
         echo "Compose project collision" >&2
@@ -55,8 +58,8 @@ if [[ $backend == compose ]]; then
     "${compose[@]}" --env-file "$config" up --detach --no-build --wait app
     live=("${compose[@]}" exec -T app)
 else
-    printf 'ollama: {enabled: false}\nmonitoring: {enabled: false}\napp: {model: dr-config-canary}\n' \
-        > "$config"
+    printf 'ollama: {enabled: false}\nmonitoring: {enabled: false}\napp: {model: dr-config-canary, image: "%s"}\n' \
+        "$image" > "$config"
     existing=$(kind get clusters)
     if grep -Fxq "$target" <<< "$existing"; then
         echo "Kind cluster collision" >&2
@@ -114,9 +117,11 @@ fi
 if [[ $backend == kubernetes ]]; then
     "${live[@]}" test -s /run/credentials/openai_api_key
 else
-    restored_compose=(timeout 180 docker compose -p "$target" -f compose.yaml
-        -f compose.secrets.yaml --env-file "$work/cleanup.env")
+    restored_compose=("${compose[@]}" -f compose.secrets.yaml)
     "${restored_compose[@]}" exec -T app test -s /run/secrets/openai_api_key
+    if [[ $backend == compose-minimal ]]; then
+        [[ $("${restored_compose[@]}" ps --status running --services) == app ]]
+    fi
 fi
 end=$(clock)
 "$DR_PYTHON" - "$start" "$end" "$loss_time" "${good##*/}" <<'PY'

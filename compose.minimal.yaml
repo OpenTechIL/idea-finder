@@ -1,0 +1,8 @@
+# Apply with compose.yaml. Optional services can be started by enabling their profiles.
+services:
+  app:
+    cpus: ${IDEA_FINDER_APP_CPUS:-0.5}
+    mem_limit: ${IDEA_FINDER_APP_MEMORY:-128m}
+    memswap_limit: ${IDEA_FINDER_APP_MEMORY:-128m}
+  ollama:
+    profiles: [inference]

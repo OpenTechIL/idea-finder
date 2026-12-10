@@ -16,7 +16,7 @@ services:
     <<: *app
     environment:
       IDEA_FINDER_PROVIDER: ${IDEA_FINDER_PROVIDER:-ollama}
-      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_BASE_URL: ${IDEA_FINDER_OLLAMA_URL:-http://ollama:11434}
       OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:3b}
       OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
       IDEA_FINDER_SOURCES: ${IDEA_FINDER_SOURCES:-haifa106}
@@ -37,6 +37,7 @@ services:
       OLLAMA_MAX_QUEUE: ${OLLAMA_MAX_QUEUE:-8}
       OLLAMA_MAX_LOADED_MODELS: ${OLLAMA_MAX_LOADED_MODELS:-1}
       OLLAMA_NUM_PARALLEL: ${OLLAMA_NUM_PARALLEL:-1}
+      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-15s}
     volumes:
       - type: volume
         source: ollama

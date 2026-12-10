@@ -3,8 +3,8 @@ set -euo pipefail
 umask 077
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 dr=$root/infra/disaster-recovery
-if [[ $# != 5 || ! $1 =~ ^(backup|restore)$ || ! $2 =~ ^(compose|kubernetes)$ ]]; then
-    echo "Usage: $0 backup|restore compose|kubernetes STORE TARGET CONFIG_OR_DASH" >&2
+if [[ $# != 5 || ! $1 =~ ^(backup|restore)$ || ! $2 =~ ^(compose|compose-minimal|kubernetes)$ ]]; then
+    echo "Usage: $0 backup|restore compose|compose-minimal|kubernetes STORE TARGET CONFIG_OR_DASH" >&2
     exit 2
 fi
 operation=$1 backend=$2 store=$3 target=$4 config=$5
@@ -43,9 +43,12 @@ if [[ $operation == restore && -n ${DR_SECRET_DIR:-} ]]; then
         [[ -r $DR_SECRET_DIR/$name ]] || { echo "Missing secret file: $name" >&2; exit 1; }
     done
 fi
-if [[ $backend == compose ]]; then
+if [[ $backend == compose* ]]; then
     compose=(timeout 300 docker compose --project-directory "$root" -p "$target"
         -f "$root/compose.yaml" --env-file "$config")
+    if [[ $backend == compose-minimal ]]; then
+        compose+=(-f "$root/compose.minimal.yaml")
+    fi
     if [[ -n ${DR_SECRET_DIR:-} ]]; then
         export GRAFANA_PASSWORD_FILE="$DR_SECRET_DIR/grafana_password"
         export OPENAI_SECRET_FILE="$DR_SECRET_DIR/openai_api_key"
@@ -70,7 +73,7 @@ if [[ $operation == backup ]]; then
     exit
 fi
 
-if [[ $backend == compose ]]; then
+if [[ $backend == compose* ]]; then
     "${compose[@]}" config --quiet
     existing=$("${compose[@]}" ps --all --quiet app)
     if [[ -n $existing ]]; then

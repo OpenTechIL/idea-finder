@@ -206,3 +206,7 @@ local security checks, and structured classification results.
 The [Kubernetes deployment guide](infra/kubernetes/README.md) covers Helm and Argo CD.
 See the [Kind verification report](reports/kubernetes-gitops.md) for observed rollout
 and recovery behavior.
+
+Use the [minimal deployment profiles](infra/resource-optimization/README.md) for low-resource
+hosts. The [resource and cost report](reports/resource-optimization.md) compares Compose and
+Kubernetes, with the tested limits and cost assumptions.

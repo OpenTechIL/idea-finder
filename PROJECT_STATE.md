@@ -92,3 +92,17 @@
   storage, provisioning, secret-manager access and cold image/model pulls remain unverified.
 - Verified both disposable drills and 31 tests. Compose recovered in 20.992 s from a
   3.489 s-old point. Kind recovered in 75.270 s from a 3.529 s-old point.
+
+## Resource optimization
+
+- `feature/resource-optimization` extends `feature/disaster-recovery` at `7447024`.
+- Flattened the patched app filesystem and avoided importing the inference SDK from the
+  dashboard process. Image size fell from 251.0 to 224.8 MB.
+- Added [minimal Compose and Helm profiles](infra/resource-optimization/README.md) and
+  configurable Ollama idle residency. With the tested Qwen3 4B model, 15 seconds of
+  residency preserved relevance and category decisions on all 24 held-out records.
+- Verified 31 tests, both disaster recovery paths, full Compose smoke and fault drills,
+  restricted Helm rollout and rollback, and an optimized image SBOM and secret scan.
+  The remote Trivy vulnerability advisory database timed out at both registries.
+- See the [report](reports/resource-optimization.md) for measured CPU, memory, disk,
+  startup and latency, resource-cap boundaries and cost scenarios.

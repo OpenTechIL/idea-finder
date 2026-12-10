@@ -23,7 +23,8 @@ outside the workload's failure domain. Local SQLite backups remain useful for ma
 - Install this repository's Python package on the controller and set `DR_PYTHON` to that
   interpreter if needed. For Kubernetes, set `DR_KUBECONFIG` and `DR_CONTEXT` explicitly.
   The workflow uses Helm release `idea` and deployment `idea-app` in the named namespace.
-  Compose uses the supplied project name. The controller needs access to the corresponding
+  Compose uses the supplied project name. Use the `compose-minimal` backend for the
+  [minimal Compose configuration](../resource-optimization/README.md) in both directions. The controller needs access to the corresponding
   Docker daemon or Kubernetes API.
 
 ```bash

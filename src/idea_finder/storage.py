@@ -1,11 +1,15 @@
+from __future__ import annotations
+
 import sqlite3
 from collections.abc import Iterator
 from contextlib import closing, contextmanager
 from pathlib import Path
-from typing import TypedDict
+from typing import TYPE_CHECKING, TypedDict
 
-from idea_finder.analyzer import Analyzer
 from idea_finder.models import Analysis, Evidence, Insight, Post
+
+if TYPE_CHECKING:
+    from idea_finder.analyzer import Analyzer
 
 
 class Result(TypedDict):

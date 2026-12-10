@@ -50,3 +50,5 @@ bash -n infra/smoke.sh
 bash -n infra/security/scan-secrets.sh
 bash -n infra/disaster-recovery/recover.sh
 bash -n infra/disaster-recovery/drill.sh
+bash -n infra/resource-optimization/ollama-check.sh
+docker compose --env-file .env.example -f compose.yaml -f compose.minimal.yaml config --quiet

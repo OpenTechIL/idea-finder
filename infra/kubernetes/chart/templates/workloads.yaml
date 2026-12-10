@@ -9,7 +9,7 @@ kind: Deployment
 metadata:
   name: {{ $fullname }}
 spec:
-  replicas: 1
+  replicas: {{ if eq $name "app" }}{{ $values.replicas }}{{ else }}1{{ end }}
   strategy:
     type: Recreate
   revisionHistoryLimit: 3

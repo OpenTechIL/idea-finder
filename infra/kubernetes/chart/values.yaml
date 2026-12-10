@@ -1,4 +1,5 @@
 app:
+  replicas: 1
   image: idea-finder:local
   imagePullPolicy: IfNotPresent
   existingSecret: ""

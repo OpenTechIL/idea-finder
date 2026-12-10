@@ -116,6 +116,10 @@
         chdir: "{{ deployment_dir }}"
       changed_when: false
 
+    - name: Finish after preparing the host when restoring a database
+      ansible.builtin.meta: end_host
+      when: idea_finder_prepare_only | default(false) | bool
+
     - name: Start services and wait for health checks
       ansible.builtin.command:
         argv: "{{ compose_command + ['up', '--detach', '--build', '--wait', '--wait-timeout', '180'] + (['--force-recreate'] if runtime_secrets.changed else []) }}"

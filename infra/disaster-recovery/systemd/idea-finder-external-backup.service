@@ -1,0 +1,12 @@
+[Unit]
+Description=Publish Idea Finder recovery point to independent storage
+RequiresMountsFor=/mnt/idea-finder-recovery
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/idea-finder
+EnvironmentFile=/etc/idea-finder/recovery-backup.env
+Environment=DR_BACKUP_MOUNT=/mnt/idea-finder-recovery
+UMask=0077
+TimeoutStartSec=5min
+ExecStart=/opt/idea-finder/infra/disaster-recovery/recover.sh backup ${DR_BACKEND} ${DR_STORE} ${DR_TARGET} ${DR_CONFIG}

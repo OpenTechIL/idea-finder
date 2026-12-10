@@ -77,3 +77,18 @@
 - See the [deployment guide](infra/kubernetes/README.md) and
   [verification report](reports/kubernetes-gitops.md). Live Argo reconciliation,
   GitHub Actions, and production storage, ingress, and inference remain unverified.
+
+## Disaster recovery
+
+- `feature/disaster-recovery` extends `feature/kubernetes-gitops` at `0aa8a16`.
+- Added automated external SQLite and deployment configuration backups, SHA-256 and
+  SQLite verification, and fresh-target restores for Compose and Helm. The archive
+  selects the newest valid generation and falls back when newer generations are missing
+  or corrupted. Credentials come from separately managed files.
+- The [runbook](infra/disaster-recovery/README.md) covers Terraform reconstruction of a
+  disposable Kind cluster, Ansible preparation of a replacement Compose host, backup
+  scheduling and recovery checks.
+- See the [drill report](reports/disaster-recovery.md) for timings and evidence. Production
+  storage, provisioning, secret-manager access and cold image/model pulls remain unverified.
+- Verified both disposable drills and 31 tests. Compose recovered in 20.992 s from a
+  3.489 s-old point. Kind recovered in 75.270 s from a 3.529 s-old point.

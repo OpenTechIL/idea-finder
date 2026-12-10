@@ -48,3 +48,5 @@ ansible-playbook -i infra/ansible/inventory.example.ini infra/ansible/deploy.yml
   -e idea_finder_vault_file=vault.example.yml --syntax-check
 bash -n infra/smoke.sh
 bash -n infra/security/scan-secrets.sh
+bash -n infra/disaster-recovery/recover.sh
+bash -n infra/disaster-recovery/drill.sh

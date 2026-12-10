@@ -49,6 +49,9 @@ Compose mounts file-backed secrets read-only. Recreate the affected container af
 
 ## SQLite backup and recovery
 
+For loss of the deployment or its storage, use the
+[external disaster recovery workflow](disaster-recovery/README.md).
+
 On a deployed server the systemd timer runs daily at 02:15 UTC and catches up after downtime.
 Check it with `systemctl list-timers idea-finder-backup.timer` and
 `journalctl -u idea-finder-backup.service`. To run on demand, use
